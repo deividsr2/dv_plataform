@@ -1,0 +1,11 @@
+.env
+.env.*
+node_modules/
+.DS_Store
+__pycache__/
+*.pyc
+test_gemini_url.js
+test_jobs_endpoint.js
+.vscode/
+.idea/
+*.log

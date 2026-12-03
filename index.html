@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obsidian Web - Second Brain</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237c3aed' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polygon points='6 2 18 2 18 6 6 6 6 2'/><rect width='18' height='18' x='3' y='4' rx='2'/><path d='M3 10h18'/></svg>">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="theme-dark">
+  <div id="app" class="obsidian-app">
+    <!-- Top Window Header Bar -->
+    <header class="app-header">
+      <div class="header-left">
+        <button id="toggle-left-sidebar" class="btn-icon" title="Alternar Barra Lateral (Ctrl+B)">
+          <svg class="icon" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
+        </button>
+        <span class="vault-badge">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
+          <span id="current-vault-name">Meu Cofre (Web)</span>
+        </span>
+      </div>
+      
+      <!-- Multi-Tab Bar -->
+      <div class="tabs-container" id="tabs-container">
+        <!-- Tabs dynamically rendered here -->
+      </div>
+
+      <div class="header-right">
+        <button id="quick-switcher-btn" class="btn-icon" title="Quick Switcher (Ctrl+O / Ctrl+K)">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+        <button id="view-mode-toggle" class="btn-icon" title="Alternar Modo de Exibição (Ctrl+E)">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <button id="layout-split-toggle" class="btn-icon" title="Modo Dividido (Editor + Preview Lado a Lado)">
+          <svg class="icon" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/></svg>
+        </button>
+        <button id="toggle-right-sidebar" class="btn-icon" title="Alternar Painel Direito (Backlinks / Grafo)">
+          <svg class="icon" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Application Body -->
+    <div class="app-body">
+      <!-- Left Ribbon (Far Left Actions) -->
+      <nav class="app-ribbon">
+        <div class="ribbon-top">
+          <button id="ribbon-new-note" class="ribbon-btn" title="Nova Nota (Ctrl+N)">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <button id="ribbon-new-canvas" class="ribbon-btn" title="Criar novo canvas">
+            <svg class="icon" viewBox="0 0 24 24"><rect width="8" height="8" x="3" y="3" rx="2"/><rect width="8" height="8" x="13" y="3" rx="2"/><rect width="8" height="8" x="3" y="13" rx="2"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg>
+          </button>
+          <button id="ribbon-lake" class="ribbon-btn" title="Conexões e Data Lake (DuckDB)">
+            <svg class="icon" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          </button>
+          <button id="ribbon-quick-switcher" class="ribbon-btn" title="Localizador Rápido (Ctrl+O)">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </button>
+          <button id="ribbon-graph-view" class="ribbon-btn" title="Visualização em Grafo (Ctrl+G)">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><line x1="8.5" x2="10" y1="7.5" y2="15.5"/><line x1="15.5" x2="14" y1="7.5" y2="15.5"/><line x1="9" x2="15" y1="6" y2="6"/></svg>
+          </button>
+          <button id="ribbon-daily-note" class="ribbon-btn" title="Agendador de Jobs & Automação (Cron / Task Scheduler / Lambda)">
+            <svg class="icon" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
+          </button>
+        </div>
+        <div class="ribbon-bottom">
+          <button id="ribbon-export-vault" class="ribbon-btn" title="Exportar Cofre (Backup)">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+          </button>
+          <button id="ribbon-settings" class="ribbon-btn" title="Configurações">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Left Sidebar (File Explorer & Data Lake Connections) -->
+      <aside class="sidebar sidebar-left" id="sidebar-left">
+        <div class="sidebar-tabs left-sidebar-tabs">
+          <button class="side-tab-btn active" id="left-tab-files" data-tab="files" title="Arquivos do Cofre">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
+            Arquivos
+          </button>
+          <button class="side-tab-btn" id="left-tab-lake" data-tab="lake" title="Conexões e Tabelas (Data Lake)">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+            Conexões
+          </button>
+        </div>
+
+        <!-- 1. Files Tab Content -->
+        <div class="sidebar-tab-pane active" id="pane-files">
+          <div class="sidebar-header">
+            <div class="sidebar-title">Arquivos</div>
+            <div class="sidebar-actions">
+              <button id="btn-new-note" class="btn-icon-subtle" title="Nova Nota">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+              <button id="btn-new-canvas" class="btn-icon-subtle" title="Criar novo canvas">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="8" height="8" x="3" y="3" rx="2"/><rect width="8" height="8" x="13" y="3" rx="2"/><rect width="8" height="8" x="3" y="13" rx="2"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg>
+              </button>
+              <button id="btn-new-folder" class="btn-icon-subtle" title="Nova Pasta">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><line x1="12" x2="12" y1="11" y2="17"/><line x1="9" x2="15" y1="14" y2="14"/></svg>
+              </button>
+              <button id="btn-collapse-all" class="btn-icon-subtle" title="Recolher Todas as Pastas">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="file-search-input" placeholder="Filtrar notas e canvas..." autocomplete="off">
+            <button id="clear-search-btn" class="clear-search hidden">&times;</button>
+          </div>
+
+          <div class="file-tree" id="file-tree">
+            <!-- Dynamic File Tree -->
+          </div>
+        </div>
+
+        <!-- 2. Data Lake Connections Tab Content -->
+        <div class="sidebar-tab-pane hidden" id="pane-lake">
+          <div class="sidebar-header">
+            <div class="sidebar-title">Data Lake (DuckDB)</div>
+            <div class="sidebar-actions">
+              <button id="btn-collapse-all-lake" class="btn-icon-subtle" title="Recolher Todas as Pastas do Lake">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>
+              </button>
+              <button id="btn-new-lake-folder" class="btn-icon-subtle" title="Criar Nova Pasta (Local ou S3)">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="9" y1="13" x2="15" y2="13"/></svg>
+              </button>
+              <button id="btn-upload-lake-data" class="btn-icon-subtle" title="Adicionar / Upload de Dados (CSV, XLSX, Parquet)">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </button>
+              <button id="btn-refresh-lake" class="btn-icon-subtle" title="Recarregar Tabelas e Campos">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="lake-search-input" placeholder="Filtrar pastas, tabelas ou campos..." autocomplete="off">
+          </div>
+
+          <div class="lake-tree" id="lake-tree">
+            <!-- Dynamically populated drill-down tree -->
+          </div>
+        </div>
+      </aside>
+
+      <!-- Central Main Workspace -->
+      <main class="workspace-main" id="workspace-main">
+        <!-- 1. Editor and Preview Container -->
+        <div class="editor-workspace" id="editor-workspace">
+          <!-- Breadcrumbs and note title header -->
+          <div class="note-header-bar">
+            <div class="note-path-breadcrumbs" id="note-breadcrumbs">
+              <span class="crumb">Meu Cofre</span>
+              <span class="crumb-separator">/</span>
+              <span class="crumb active" id="current-note-title">Sem título</span>
+            </div>
+            <div class="note-header-tools">
+              <span id="save-status" class="status-indicator">Salvo</span>
+              <button id="btn-open-graph-tab" class="btn-tool" title="Ver no Grafo">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><line x1="8.5" x2="10" y1="7.5" y2="15.5"/><line x1="15.5" x2="14" y1="7.5" y2="15.5"/></svg>
+                Grafo
+              </button>
+              <button id="btn-delete-note" class="btn-tool danger" title="Excluir Nota">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Split / Single Container -->
+          <div class="pane-container" id="pane-container">
+            <!-- Markdown Raw Editor Pane -->
+            <div class="editor-pane" id="editor-pane">
+              <div class="note-title-input-wrapper">
+                <input type="text" id="note-title-input" class="note-title-input" placeholder="Título da nota...">
+              </div>
+              <textarea id="markdown-input" class="markdown-textarea" placeholder="Comece a escrever... Digite [[ para linkar outras notas ou # para tags..."></textarea>
+            </div>
+
+            <!-- Markdown Live Preview Pane -->
+            <div class="preview-pane" id="preview-pane">
+              <div class="preview-content markdown-rendered" id="preview-content">
+                <!-- Rendered Markdown Output -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Fullscreen Graph View Tab Pane -->
+        <div class="graph-workspace hidden" id="graph-workspace">
+          <div class="graph-toolbar">
+            <div class="graph-title-group">
+              <svg class="icon" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><line x1="8.5" x2="10" y1="7.5" y2="15.5"/><line x1="15.5" x2="14" y1="7.5" y2="15.5"/><line x1="9" x2="15" y1="6" y2="6"/></svg>
+              <h3>Visualização em Grafo Global</h3>
+              <span id="graph-node-count" class="badge">0 notas</span>
+            </div>
+            <div class="graph-controls">
+              <input type="text" id="graph-search" placeholder="Buscar no grafo..." class="graph-search-input">
+              <button id="btn-reset-zoom" class="btn-subtle" title="Centralizar Grafo">Centralizar</button>
+              <button id="btn-close-graph" class="btn-subtle" title="Voltar ao Editor">Voltar ao Editor</button>
+            </div>
+          </div>
+          <div class="graph-canvas-container" id="graph-canvas-container">
+            <canvas id="graph-canvas"></canvas>
+            <div id="graph-tooltip" class="graph-tooltip hidden"></div>
+            <!-- Graph Legend / Quick Help -->
+            <div class="graph-legend">
+              <div class="legend-item"><span class="legend-dot active"></span> Nota Atual</div>
+              <div class="legend-item"><span class="legend-dot linked"></span> Notas Conectadas</div>
+              <div class="legend-item"><span class="legend-dot tag"></span> Tags (#)</div>
+              <div class="legend-hint">Dica: Arraste nós, use scroll para zoom e clique para abrir a nota.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Fullscreen Obsidian Canvas Workspace -->
+        <div class="canvas-workspace hidden" id="canvas-workspace">
+          <!-- Canvas Top Breadcrumb Bar -->
+          <div class="canvas-header-bar">
+            <div class="canvas-nav-group">
+              <button class="btn-icon-subtle" id="btn-canvas-back" title="Voltar">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <button class="btn-icon-subtle" id="btn-canvas-forward" title="Avançar">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+              <span class="canvas-title-badge">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="8" height="8" x="3" y="3" rx="2"/><rect width="8" height="8" x="13" y="3" rx="2"/><rect width="8" height="8" x="3" y="13" rx="2"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg>
+                <span id="canvas-current-title">fluxo</span>
+              </span>
+            </div>
+            <div class="canvas-header-tools">
+              <button id="btn-open-ai-pipeline" class="btn-canvas-sql btn-canvas-ai" title="Assistente IA: Text-to-Pipeline (Ctrl+K)">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8.01" y2="16"/><line x1="16" y1="16" x2="16.01" y2="16"/></svg>
+                <span>IA Pipeline</span>
+              </button>
+              <button id="btn-view-sql" class="btn-canvas-sql" title="Visualizar a View SQL (CTE) gerada">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                <span>Ver View (SQL)</span>
+              </button>
+              <button id="btn-run-sql" class="btn-canvas-sql" title="Visualizar consulta no DuckDB (sem gravar no Lake)">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <span>Visualizar</span>
+              </button>
+              <button id="btn-run-load-job" class="btn-canvas-run btn-canvas-job" title="Executar fluxo e carregar saída no Data Lake">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span>Executar Carga</span>
+              </button>
+              <button id="btn-canvas-destination-badge" class="btn-canvas-dest-badge" title="Configurar destino e estratégia de carga no Lake">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                <span id="canvas-dest-label">+ Configurar Saída</span>
+              </button>
+              <div class="canvas-tools-sep"></div>
+              <span id="canvas-save-status" class="status-indicator">Salvo</span>
+              <button id="btn-delete-canvas" class="btn-tool danger" title="Excluir Canvas">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Infinite Canvas Viewport -->
+          <div class="canvas-viewport" id="canvas-viewport">
+            <div class="canvas-stage" id="canvas-stage">
+              <!-- SVG Layer for Bezier Connecting Wires -->
+              <svg class="canvas-svg" id="canvas-svg">
+                <defs>
+                  <marker id="canvas-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#64748b" />
+                  </marker>
+                  <marker id="canvas-arrow-hover" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#38bdf8" />
+                  </marker>
+                  <marker id="canvas-arrow-active" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#c084fc" />
+                  </marker>
+                </defs>
+                <g id="canvas-edges-group"></g>
+                <!-- Temp line while dragging a new connection -->
+                <path id="canvas-temp-edge" class="canvas-temp-edge" d="" style="display:none;" />
+              </svg>
+
+              <!-- Cards Container -->
+              <div class="canvas-cards" id="canvas-cards"></div>
+            </div>
+
+            <!-- Floating Bottom Toolbar (Obsidian Standard: Card, Note, Media) -->
+            <div class="canvas-bottom-bar">
+              <button id="btn-add-text-card" class="canvas-bar-btn" title="Adicionar Cartão de Texto">
+                <svg class="icon" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="3"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>
+              </button>
+              <button id="btn-add-note-card" class="canvas-bar-btn" title="Adicionar Nota do Cofre">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+              </button>
+              <button id="btn-add-media-card" class="canvas-bar-btn" title="Adicionar Mídia / Imagem">
+                <svg class="icon" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+              </button>
+              <div class="canvas-bar-sep"></div>
+              <button id="btn-bar-ai-robot" class="canvas-bar-btn ai-robot-bar-btn" title="Assistente IA: Text-to-Pipeline (Ctrl+K)">
+                <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8.01" y2="16"/><line x1="16" y1="16" x2="16.01" y2="16"/></svg>
+              </button>
+            </div>
+
+            <!-- Floating Robot Button in Canvas -->
+            <button id="btn-floating-robot" class="canvas-floating-robot" title="Assistente IA: Text-to-Pipeline (Ctrl+K)">
+              <div class="robot-glow-ring"></div>
+              <svg class="icon robot-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="10" rx="2"/>
+                <circle cx="12" cy="5" r="2"/>
+                <path d="M12 7v4"/>
+                <line x1="8" y1="16" x2="8.01" y2="16"/>
+                <line x1="16" y1="16" x2="16.01" y2="16"/>
+              </svg>
+              <span class="robot-label">IA Pipeline</span>
+            </button>
+
+            <!-- Floating Right Navigation Toolbar (Obsidian Standard) -->
+            <div class="canvas-right-controls">
+              <button id="btn-canvas-settings" class="canvas-ctrl-btn" title="Opções">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              </button>
+              <div class="canvas-ctrl-divider"></div>
+              <button id="btn-canvas-zoom-in" class="canvas-ctrl-btn" title="Aumentar Zoom (+)">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+              </button>
+              <button id="btn-canvas-zoom-reset" class="canvas-ctrl-btn" title="Redefinir Zoom (100%)">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              </button>
+              <button id="btn-canvas-zoom-out" class="canvas-ctrl-btn" title="Diminuir Zoom (-)">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="5" x2="19" y1="12" y2="12"/></svg>
+              </button>
+              <div class="canvas-ctrl-divider"></div>
+              <button id="btn-canvas-undo" class="canvas-ctrl-btn" title="Desfazer (Ctrl+Z)">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+              </button>
+              <button id="btn-canvas-fit" class="canvas-ctrl-btn" title="Ajustar à Visualização">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Interactive Data Results Drawer for SQL View Execution -->
+          <div class="canvas-data-drawer hidden" id="canvas-data-drawer">
+            <div class="drawer-header">
+              <div class="drawer-header-left">
+                <div class="drawer-title">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                  <span id="drawer-title-text">Resultados da View</span>
+                </div>
+                <span class="drawer-badge" id="drawer-stats">0 linhas</span>
+                <span class="drawer-time" id="drawer-time"></span>
+              </div>
+              <div class="drawer-header-center" id="drawer-pagination">
+                <button class="drawer-btn-icon" id="btn-first-page" title="Primeira Página">&laquo;</button>
+                <button class="drawer-btn-icon" id="btn-prev-page" title="Página Anterior">&lsaquo;</button>
+                <span id="drawer-page-info">Página 1 de 1</span>
+                <button class="drawer-btn-icon" id="btn-next-page" title="Próxima Página">&rsaquo;</button>
+                <button class="drawer-btn-icon" id="btn-last-page" title="Última Página">&raquo;</button>
+              </div>
+              <div class="drawer-header-right">
+                <button class="drawer-btn-action" id="btn-export-csv" title="Exportar resultado para arquivo CSV">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                  <span>Exportar CSV</span>
+                </button>
+                <button class="drawer-btn-action drawer-btn-save-lake" id="btn-save-lake-view" title="Salvar resultado como tabela no Data Lake (Local ou S3)">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M19 19l2 2 4-4"/></svg>
+                  <span>Salvar no Lake</span>
+                </button>
+                <button class="drawer-btn-icon" id="btn-toggle-drawer-size" title="Expandir/Reduzir Painel">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/></svg>
+                </button>
+                <button class="drawer-btn-icon" id="btn-close-drawer" title="Fechar Painel de Resultados">&times;</button>
+              </div>
+            </div>
+            <div class="drawer-body" id="drawer-body">
+              <div class="drawer-loader hidden" id="drawer-loader">
+                <div class="drawer-spinner"></div>
+                <span>Executando consulta no DuckDB...</span>
+              </div>
+              <div class="drawer-error hidden" id="drawer-error">
+                <div class="drawer-error-icon">
+                  <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+                </div>
+                <div class="drawer-error-msg" id="drawer-error-text"></div>
+              </div>
+              <div id="drawer-job-prompt" class="drawer-job-prompt hidden">
+                <div class="drawer-job-prompt-left">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                  <span><strong>Modo Visualização:</strong> Este fluxo ainda não grava no Lake. Deseja configurar um <strong>Job de Carga</strong> (Overwrite, Incremental, Truncate, Merge)?</span>
+                </div>
+                <div class="drawer-job-prompt-right">
+                  <button id="btn-drawer-configure-job" class="btn-prompt-save-job">⚡ Configurar Saída & Salvar Job</button>
+                  <button id="btn-dismiss-job-prompt" class="btn-prompt-dismiss">&times;</button>
+                </div>
+              </div>
+
+              <div class="drawer-table-wrapper" id="drawer-table-wrapper">
+                <table class="drawer-table" id="drawer-table">
+                  <thead id="data-table-head"></thead>
+                  <tbody id="data-table-body"></tbody>
+                </table>
+              </div>
+              <div class="drawer-empty hidden" id="drawer-empty">Nenhum resultado retornado.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status Bar at Bottom -->
+        <footer class="app-statusbar">
+          <div class="status-left">
+            <span id="status-word-count">0 palavras</span>
+            <span class="status-sep">•</span>
+            <span id="status-char-count">0 caracteres</span>
+            <span class="status-sep">•</span>
+            <span id="status-link-count">0 links</span>
+          </div>
+          <div class="status-right">
+            <span id="status-mode-label">Modo: Dividido</span>
+            <span class="status-sep">•</span>
+            <span>Obsidian Web v1.0</span>
+          </div>
+        </footer>
+      </main>
+
+      <!-- Right Sidebar: dbt / Gerenciamento de Tabelas, Histórico de Alterações e Versões -->
+      <aside class="sidebar sidebar-right" id="sidebar-right">
+        <div class="sidebar-tabs">
+          <button class="side-tab-btn active" data-tab="changes" title="Últimas Alterações nas Tabelas">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="12 8 12 12 14 14"/><path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5"/></svg>
+            <span>Alterações</span>
+          </button>
+          <button class="side-tab-btn" data-tab="versions" title="Versões e Auditoria de Tabelas">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            <span>Versões</span>
+          </button>
+          <button class="side-tab-btn" data-tab="jobs" title="Jobs de Carga Salvos no Lake">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>Jobs</span>
+          </button>
+          <button class="side-tab-btn" data-tab="dbt" title="Modelos dbt & Dicionário">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></svg>
+            <span>dbt Docs</span>
+          </button>
+        </div>
+
+        <!-- Tab 1: Últimas Alterações Realizadas no Lake & Pipelines -->
+        <div class="sidebar-tab-content active" id="tab-changes">
+          <div class="dbt-panel-header">
+            <div class="section-title">Últimas Alterações (<span id="changes-count">0</span>)</div>
+            <button id="btn-clear-changelog" class="btn-icon-subtle" title="Limpar histórico">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+            </button>
+          </div>
+          <div class="dbt-search-bar">
+            <input type="text" id="input-search-changes" placeholder="Filtrar alterações..." class="dbt-input">
+          </div>
+          <div class="dbt-changes-timeline" id="dbt-changes-list">
+            <!-- Dynamically populated changes -->
+          </div>
+        </div>
+
+        <!-- Tab 2: Versões de Tabelas & Comparador (Schema Diff) -->
+        <div class="sidebar-tab-content" id="tab-versions">
+          <div class="section-title">Auditoria & Versões de Tabelas</div>
+          
+          <div class="dbt-table-selector-wrap">
+            <label class="dbt-label" for="select-audit-table">Tabela para Auditoria</label>
+            <div class="dbt-select-with-btn">
+              <select id="select-audit-table" class="dbt-select">
+                <option value="">Selecione uma tabela...</option>
+              </select>
+              <button id="btn-refresh-versions" class="btn-icon-subtle" title="Recarregar">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Table Overview Card -->
+          <div id="dbt-version-overview" class="dbt-overview-card hidden">
+            <!-- Table metadata -->
+          </div>
+
+          <!-- Comparison / Diff Section -->
+          <div id="dbt-diff-section" class="dbt-diff-card hidden">
+            <div class="dbt-diff-header">
+              <span class="dbt-diff-title">Auditoria de Schema</span>
+              <span id="dbt-diff-status-badge" class="badge">Sem alterações</span>
+            </div>
+            <div id="dbt-diff-content" class="dbt-diff-content"></div>
+          </div>
+
+          <!-- Versions Timeline -->
+          <div class="dbt-versions-container">
+            <div class="dbt-section-subtitle">Histórico de Versões / Modificações</div>
+            <div id="dbt-versions-list" class="dbt-versions-list">
+              <div class="empty-hint">Selecione uma tabela acima para ver suas versões e verificar alterações.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Jobs de Carga Salvos no Lake -->
+        <div class="sidebar-tab-content" id="tab-jobs">
+          <div class="dbt-panel-header">
+            <div class="section-title">Jobs de Carga (<span id="jobs-count">0</span>)</div>
+            <button id="btn-quick-new-job" class="btn-icon-subtle" title="Configurar Saída do Canvas Atual">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+          </div>
+          <div class="dbt-search-bar">
+            <input type="text" id="input-search-jobs" placeholder="Filtrar jobs ou tabelas..." class="dbt-input">
+          </div>
+          <div class="dbt-changes-timeline" id="dbt-jobs-list">
+            <!-- Dynamically populated saved jobs -->
+          </div>
+        </div>
+
+        <!-- Tab 4: dbt Docs & Schema YAML Generator -->
+        <div class="sidebar-tab-content" id="tab-dbt">
+          <div class="section-title">dbt Models & Documentação</div>
+
+          <div class="dbt-table-selector-wrap">
+            <label class="dbt-label" for="select-dbt-model">Tabela / Modelo dbt</label>
+            <select id="select-dbt-model" class="dbt-select">
+              <option value="">Selecione uma tabela...</option>
+            </select>
+          </div>
+
+          <div id="dbt-model-card" class="dbt-model-card hidden">
+            <div class="dbt-model-header">
+              <span id="dbt-model-title" class="dbt-model-title">venda</span>
+              <span class="badge engine">DuckDB Lakehouse</span>
+            </div>
+            <div class="dbt-model-stats" id="dbt-model-stats">
+              <!-- Columns count, size, rows -->
+            </div>
+            
+            <div class="dbt-section-subtitle" style="margin-top:12px;">Dicionário de Colunas (Schema)</div>
+            <div class="dbt-columns-table-wrap">
+              <table class="dbt-columns-table">
+                <thead>
+                  <tr>
+                    <th>Coluna</th>
+                    <th>Tipo</th>
+                    <th>Null?</th>
+                  </tr>
+                </thead>
+                <tbody id="dbt-columns-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="dbt-section-subtitle" style="margin-top:14px; display:flex; justify-content:space-between; align-items:center;">
+              <span>Especificação schema.yml (dbt)</span>
+              <button id="btn-copy-dbt-yaml" class="btn-subtle btn-xs" title="Copiar YAML dbt">📋 Copiar YAML</button>
+            </div>
+            <pre class="dbt-code-block"><code id="dbt-yaml-code"></code></pre>
+          </div>
+          
+          <div id="dbt-model-empty" class="empty-hint">
+            Selecione uma tabela acima para gerar documentação e modelo dbt com testes.
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Quick Switcher Modal (Ctrl+O / Ctrl+K) -->
+    <div class="modal-backdrop hidden" id="quick-switcher-modal">
+      <div class="quick-switcher-card">
+        <div class="switcher-input-wrapper">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="switcher-input" placeholder="Buscar ou criar nota (digite para filtrar)..." autocomplete="off">
+          <span class="esc-badge">ESC</span>
+        </div>
+        <div class="switcher-results" id="switcher-results">
+          <!-- Filtered notes rendered here -->
+        </div>
+        <div class="switcher-footer">
+          <span><kbd>↑</kbd><kbd>↓</kbd> navegar</span>
+          <span><kbd>↵</kbd> selecionar</span>
+          <span><kbd>esc</kbd> fechar</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Select Note for Canvas Modal -->
+    <div class="modal-backdrop hidden" id="select-note-modal">
+      <div class="quick-switcher-card">
+        <div class="switcher-input-wrapper">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/></svg>
+          <input type="text" id="select-note-input" placeholder="Selecione uma nota do cofre para o canvas..." autocomplete="off">
+          <span class="esc-badge" id="close-select-note-modal">ESC</span>
+        </div>
+        <div class="switcher-results" id="select-note-results"></div>
+      </div>
+    </div>
+
+    <!-- Move File to Folder Modal -->
+    <div class="modal-backdrop hidden" id="move-file-modal">
+      <div class="quick-switcher-card">
+        <div class="switcher-input-wrapper">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
+          <input type="text" id="move-file-input" placeholder="Mover para pasta..." autocomplete="off">
+          <span class="esc-badge" id="close-move-file-modal">ESC</span>
+        </div>
+        <div class="switcher-results" id="move-file-results"></div>
+      </div>
+    </div>
+
+    <!-- Global Floating Context Menu -->
+    <div id="obsidian-context-menu" class="obsidian-context-menu hidden"></div>
+
+    <!-- Settings Modal -->
+    <div class="modal-backdrop hidden" id="settings-modal">
+      <div class="settings-card">
+        <div class="settings-header">
+          <h3>Configurações do Obsidian Web</h3>
+          <button id="btn-close-settings" class="btn-icon">&times;</button>
+        </div>
+        <div class="settings-body">
+          <div class="setting-item">
+            <div class="setting-info">
+              <div class="setting-title">Armazenamento Local</div>
+              <div class="setting-desc">Todas as suas notas e canvas são salvos automaticamente no armazenamento local do seu navegador (localStorage).</div>
+            </div>
+            <span class="badge success">Ativo</span>
+          </div>
+          <div class="setting-item">
+            <div class="setting-info">
+              <div class="setting-title">Exportar Cofre Completo</div>
+              <div class="setting-desc">Baixe todas as suas pastas, notas e canvas em formato JSON para backup seguro.</div>
+            </div>
+            <button id="btn-export-json" class="btn-primary">Exportar Backup</button>
+          </div>
+          <div class="setting-item">
+            <div class="setting-info">
+              <div class="setting-title">Restaurar Notas e Canvas Padrão</div>
+              <div class="setting-desc">Recarrega o cofre com o canvas "fluxo" e notas de demonstração do Obsidian Web.</div>
+            </div>
+            <button id="btn-reset-vault" class="btn-danger">Restaurar Exemplo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SQL View (CTE) Inspection Modal -->
+    <div class="modal-backdrop hidden" id="sql-view-modal">
+      <div class="sql-view-card">
+        <div class="sql-view-header">
+          <div class="sql-view-title-wrap">
+            <svg class="icon icon-purple" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+            <div>
+              <h3>Visualização da View SQL (CTE)</h3>
+              <p class="sql-view-subtitle">Pipeline SQL montado automaticamente a partir das dependências dos cartões conectados.</p>
+            </div>
+          </div>
+          <button id="btn-close-sql-modal" class="btn-icon">&times;</button>
+        </div>
+        <div class="sql-view-body">
+          <div class="sql-view-meta">
+            <span class="sql-tag" id="sql-target-step-tag">Saída: ...</span>
+            <span class="sql-tag" id="sql-steps-count-tag">0 steps</span>
+            <span class="sql-tag engine">DuckDB v1.5</span>
+          </div>
+          <pre class="sql-code-block"><code id="sql-view-code">-- Carregando view...</code></pre>
+        </div>
+        <div class="sql-view-footer">
+          <div class="sql-view-footer-left">
+            <button id="btn-copy-sql" class="btn-secondary">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+              <span id="copy-sql-text">Copiar SQL</span>
+            </button>
+          </div>
+          <div class="sql-view-footer-right">
+            <button id="btn-modal-cancel" class="btn-ghost">Fechar</button>
+            <button id="btn-modal-run-sql" class="btn-primary-run">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span>Executar no DuckDB</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 1: Criar Nova Pasta no Data Lake (Local ou S3) -->
+    <div class="modal-backdrop hidden" id="modal-new-lake-folder">
+      <div class="lake-modal-card">
+        <div class="lake-modal-header">
+          <div class="lake-modal-title-wrap">
+            <svg class="icon icon-purple" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="9" y1="13" x2="15" y2="13"/></svg>
+            <div>
+              <h3>Criar Nova Pasta no Lake</h3>
+              <p class="lake-modal-subtitle">Organize suas tabelas em pastas no Lake Local ou diretamente no AWS S3</p>
+            </div>
+          </div>
+          <button id="btn-close-new-folder-modal" class="btn-icon">&times;</button>
+        </div>
+        <div class="lake-modal-body">
+          <div class="lake-form-group">
+            <label class="lake-form-label">Destino do Armazenamento</label>
+            <div class="lake-dest-selector">
+              <label class="lake-dest-option">
+                <input type="radio" name="folder-dest" value="s3" checked>
+                <div class="lake-dest-card">
+                  <div class="lake-dest-card-title">
+                    <svg class="icon" style="stroke:#38bdf8;" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+                    <span>AWS S3 (Nuvem)</span>
+                    <span class="lake-badge-s3">Recomendado</span>
+                  </div>
+                  <p class="lake-dest-card-desc">Cria uma pasta/prefixo no bucket S3 configurado.</p>
+                </div>
+              </label>
+              <label class="lake-dest-option">
+                <input type="radio" name="folder-dest" value="local">
+                <div class="lake-dest-card">
+                  <div class="lake-dest-card-title">
+                    <svg class="icon" style="stroke:#eab308;" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
+                    <span>Lake Local (Disco)</span>
+                  </div>
+                  <p class="lake-dest-card-desc">Cria uma subpasta física dentro da pasta lake/ do projeto.</p>
+                </div>
+              </label>
+            </div>
+          </div>
+          <div class="lake-form-group">
+            <label class="lake-form-label" for="input-new-folder-name">Nome da Pasta</label>
+            <input type="text" id="input-new-folder-name" class="lake-form-input" placeholder="ex: bronze, silver, gold, vendas_2025" autocomplete="off">
+            <span class="lake-form-hint">Dica: Use letras, números e underlines para manter compatibilidade SQL.</span>
+          </div>
+        </div>
+        <div class="lake-modal-footer">
+          <button id="btn-cancel-new-folder" class="btn-ghost">Cancelar</button>
+          <button id="btn-submit-new-folder" class="btn-primary-lake">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Criar Pasta</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 2: Upload de Dados (CSV, XLSX, Parquet) -->
+    <div class="modal-backdrop hidden" id="modal-upload-lake-data">
+      <div class="lake-modal-card" style="width: 620px;">
+        <div class="lake-modal-header">
+          <div class="lake-modal-title-wrap">
+            <svg class="icon icon-purple" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <div>
+              <h3>Adicionar / Upload de Dados ao Lake</h3>
+              <p class="lake-modal-subtitle">Suba arquivos CSV, XLSX ou Parquet com conversão e compressão automática</p>
+            </div>
+          </div>
+          <button id="btn-close-upload-modal" class="btn-icon">&times;</button>
+        </div>
+        <div class="lake-modal-body">
+          <!-- Dropzone -->
+          <div class="lake-dropzone" id="lake-upload-dropzone">
+            <input type="file" id="lake-file-input" accept=".csv,.parquet,.xlsx,.json" style="display:none;">
+            <svg class="lake-dropzone-icon" viewBox="0 0 24 24"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg>
+            <div class="lake-dropzone-text">
+              <strong>Clique para escolher um arquivo</strong> ou arraste aqui
+            </div>
+            <div class="lake-dropzone-sub">Suporta CSV, XLSX (Excel) e Parquet (capacidade até 5 TB via AWS S3)</div>
+            <div class="lake-selected-file hidden" id="lake-selected-file-info">
+              <span id="lake-file-name-display">arquivo.csv</span>
+              <span id="lake-file-size-display">(0 MB)</span>
+            </div>
+          </div>
+
+          <!-- Pasta Destino -->
+          <div class="lake-form-group" style="margin-top: 14px;">
+            <label class="lake-form-label" for="select-upload-folder">Pasta de Destino</label>
+            <select id="select-upload-folder" class="lake-form-select">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+
+          <!-- Nome da Tabela -->
+          <div class="lake-form-group">
+            <label class="lake-form-label" for="input-upload-table-name">Nome da Tabela de Saída (Opcional)</label>
+            <input type="text" id="input-upload-table-name" class="lake-form-input" placeholder="ex: vendas_2025" autocomplete="off">
+          </div>
+
+          <!-- Opções de Compressão -->
+          <div class="lake-form-group">
+            <label class="lake-checkbox-label">
+              <input type="checkbox" id="check-compress-parquet" checked>
+              <span class="lake-checkbox-text">
+                <strong>Converter automaticamente para Parquet (Comprimido ZSTD)</strong>
+                <small>Detecta separador de CSV (, ; \t) e comprime com alta performance DuckDB.</small>
+              </span>
+            </label>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="lake-progress-wrap hidden" id="lake-upload-progress-wrap">
+            <div class="lake-progress-status" id="lake-upload-status-text">Enviando arquivo... 0%</div>
+            <div class="lake-progress-bar">
+              <div class="lake-progress-fill" id="lake-upload-progress-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+        <div class="lake-modal-footer">
+          <button id="btn-cancel-upload" class="btn-ghost">Cancelar</button>
+          <button id="btn-submit-upload" class="btn-primary-lake" disabled>
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Fazer Upload e Salvar</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 3: Salvar Resultado / Configurar Job de Carga no Lake -->
+    <div class="modal-backdrop hidden" id="modal-save-result-lake">
+      <div class="lake-modal-card" style="width: 640px; max-width: 95vw;">
+        <div class="lake-modal-header">
+          <div class="lake-modal-title-wrap">
+            <svg class="icon icon-purple" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <div>
+              <h3 id="modal-job-heading">Configurar Job de Carga no Data Lake</h3>
+              <p class="lake-modal-subtitle">Grave os dados no Lake e salve a saída para execuções e agendamentos futuros</p>
+            </div>
+          </div>
+          <button id="btn-close-save-result-modal" class="btn-icon">&times;</button>
+        </div>
+        <div class="lake-modal-body">
+          <div class="lake-form-row" style="display:flex; gap:12px;">
+            <div class="lake-form-group" style="flex:1;">
+              <label class="lake-form-label" for="input-save-job-name">Nome do Job</label>
+              <input type="text" id="input-save-job-name" class="lake-form-input" placeholder="ex: Carga Vendas Mensal" autocomplete="off">
+            </div>
+            <div class="lake-form-group" style="flex:1;">
+              <label class="lake-form-label" for="select-save-result-folder">Pasta de Destino</label>
+              <select id="select-save-result-folder" class="lake-form-select">
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+          </div>
+
+          <div class="lake-form-group">
+            <label class="lake-form-label" for="input-save-result-name">Nome da Tabela de Destino</label>
+            <input type="text" id="input-save-result-name" class="lake-form-input" placeholder="ex: faturamento_mensal" autocomplete="off">
+            <span class="lake-form-hint">O arquivo será gravado dentro da pasta selecionada (ex: lake/jobs/faturamento_mensal.parquet).</span>
+          </div>
+
+          <!-- 4 Modos de Escrita (Write Mode) -->
+          <div class="lake-form-group">
+            <label class="lake-form-label">Estratégia de Carga (Modo de Escrita)</label>
+            <div class="write-mode-grid">
+              <label class="write-mode-card">
+                <input type="radio" name="job-write-mode" value="overwrite" checked>
+                <div class="write-mode-body">
+                  <div class="write-mode-header">
+                    <span class="mode-badge badge-overwrite">Sobrescrever</span>
+                  </div>
+                  <p class="write-mode-desc">Substitui completamente o arquivo a cada execução.</p>
+                </div>
+              </label>
+
+              <label class="write-mode-card">
+                <input type="radio" name="job-write-mode" value="incremental">
+                <div class="write-mode-body">
+                  <div class="write-mode-header">
+                    <span class="mode-badge badge-incremental">Incremental / Append</span>
+                  </div>
+                  <p class="write-mode-desc">Adiciona novos registros ao final da tabela existente.</p>
+                </div>
+              </label>
+
+              <label class="write-mode-card">
+                <input type="radio" name="job-write-mode" value="truncate">
+                <div class="write-mode-body">
+                  <div class="write-mode-header">
+                    <span class="mode-badge badge-truncate">Truncar</span>
+                  </div>
+                  <p class="write-mode-desc">Limpa o conteúdo anterior e recria com os novos dados.</p>
+                </div>
+              </label>
+
+              <label class="write-mode-card">
+                <input type="radio" name="job-write-mode" value="merge">
+                <div class="write-mode-body">
+                  <div class="write-mode-header">
+                    <span class="mode-badge badge-merge">Atualizar / Merge</span>
+                  </div>
+                  <p class="write-mode-desc">Upsert: Atualiza existentes e insere novos por chave primária.</p>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Campo condicional para chave primária do Merge -->
+          <div class="lake-form-group hidden" id="group-job-merge-key">
+            <label class="lake-form-label" for="input-job-merge-key">Chave Primária de Junção (Primary Key / Merge Key)</label>
+            <input type="text" id="input-job-merge-key" class="lake-form-input" placeholder="ex: id, codigo_pedido, id_cliente" autocomplete="off">
+            <span class="lake-form-hint">Coluna usada para identificar linhas repetidas que devem ser atualizadas em vez de duplicadas.</span>
+          </div>
+
+          <div class="lake-form-group">
+            <label class="lake-form-label">Formato do Arquivo</label>
+            <div class="lake-format-selector">
+              <label class="lake-format-option">
+                <input type="radio" name="save-result-format" value="parquet" checked>
+                <div class="lake-format-card">
+                  <div class="lake-format-title">
+                    <span>Parquet (.parquet)</span>
+                    <span class="lake-badge-s3" style="font-size:8px;">Recomendado</span>
+                  </div>
+                  <p class="lake-format-desc">Alta compressão colunar ZSTD e leitura ultra rápida no DuckDB.</p>
+                </div>
+              </label>
+              <label class="lake-format-option">
+                <input type="radio" name="save-result-format" value="csv">
+                <div class="lake-format-card">
+                  <div class="lake-format-title">
+                    <span>CSV (.csv)</span>
+                  </div>
+                  <p class="lake-format-desc">Arquivo de texto separado por vírgula com cabeçalho.</p>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="lake-save-info" id="lake-save-stats-preview">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <span id="lake-save-preview-text">Este fluxo será vinculado ao Canvas atual e listado na aba <strong>Jobs</strong> para execuções rápidas e agendamento.</span>
+          </div>
+        </div>
+        <div class="lake-modal-footer">
+          <button id="btn-cancel-save-result" class="btn-ghost">Cancelar</button>
+          <button id="btn-save-job-only" class="btn-subtle" title="Salvar configuração de saída sem executar agora">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            <span>Apenas Salvar</span>
+          </button>
+          <button id="btn-submit-save-result" class="btn-primary-lake" title="Salvar configuração e executar carga imediatamente">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>Salvar e Executar Carga</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Modal: Assistente de Pipeline Visual com IA (Text-to-Canvas / CTE Generator) -->
+    <div class="modal-backdrop hidden" id="modal-ai-pipeline">
+      <div class="lake-modal-card ai-pipeline-modal" style="width: 720px; max-width: 95vw;">
+        <!-- Header -->
+        <div class="lake-modal-header">
+          <div class="lake-modal-title-wrap">
+            <div class="ai-avatar-icon">
+              <svg class="icon icon-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="10" rx="2"/>
+                <circle cx="12" cy="5" r="2"/>
+                <path d="M12 7v4"/>
+                <line x1="8" y1="16" x2="8.01" y2="16"/>
+                <line x1="16" y1="16" x2="16.01" y2="16"/>
+              </svg>
+            </div>
+            <div>
+              <h3>Assistente IA: Text-to-Pipeline</h3>
+              <p class="lake-modal-subtitle">Gere fluxos de dados modulares em CTEs e construa os cartões no Canvas automaticamente</p>
+            </div>
+          </div>
+          <div class="ai-header-actions">
+            <button id="btn-toggle-ai-settings" class="btn-icon" title="Configurar Chave de API / Modelo">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+            <button id="btn-close-ai-modal" class="btn-icon">&times;</button>
+          </div>
+        </div>
+
+        <!-- Collapsible Settings Panel (Provider, Key, Model) -->
+        <div id="ai-settings-panel" class="ai-settings-drawer hidden">
+          <div class="ai-settings-inner">
+            <div class="ai-settings-title">
+              <span>Configurações do Modelo de IA (Opcional)</span>
+              <span class="ai-settings-badge">Salvo no Navegador</span>
+            </div>
+            <div class="ai-settings-grid">
+              <div class="lake-form-group">
+                <label class="lake-form-label" for="ai-config-provider">Provedor</label>
+                <select id="ai-config-provider" class="lake-form-select">
+                  <option value="deepseek">DeepSeek (Recomendado / Inteligente & Econômico)</option>
+                  <option value="gemini">Google Gemini (Gemini 3.8 / Flash)</option>
+                  <option value="openai">OpenAI (GPT-4o Mini / GPT-4o)</option>
+                  <option value="openrouter">OpenRouter (Acesso a 100+ Modelos)</option>
+                  <option value="groq">Groq (Ultra-rápido Llama 3.3)</option>
+                  <option value="claude">Anthropic Claude (Claude 3.5)</option>
+                  <option value="ollama">Ollama / Local (Offline)</option>
+                  <option value="custom">Outro / Qualquer IA (OpenAI-compatible)</option>
+                </select>
+              </div>
+              <div class="lake-form-group">
+                <label class="lake-form-label" for="ai-config-model">Modelo</label>
+                <input type="text" id="ai-config-model" class="lake-form-input" placeholder="ex: gemini-1.5-flash">
+              </div>
+            </div>
+            <div class="lake-form-group" id="ai-group-apikey">
+              <label class="lake-form-label" for="ai-config-key">Chave de API (API Key)</label>
+              <div class="ai-input-with-action">
+                <input type="password" id="ai-config-key" class="lake-form-input" placeholder="Cole sua chave aqui...">
+                <button type="button" id="btn-toggle-key-visibility" class="btn-icon-subtle" title="Mostrar/Ocultar">👁️</button>
+              </div>
+              <span class="lake-form-hint">A chave fica gravada apenas no localStorage do seu navegador.</span>
+            </div>
+            <div class="lake-form-group hidden" id="ai-group-baseurl">
+              <label class="lake-form-label" for="ai-config-baseurl">URL Base (Base URL)</label>
+              <input type="text" id="ai-config-baseurl" class="lake-form-input" placeholder="http://localhost:11434">
+            </div>
+            <div class="ai-settings-footer">
+              <button id="btn-save-ai-settings" class="btn-primary-lake" style="font-size:12px; padding: 4px 12px;">Salvar Configurações</button>
+              <span id="ai-settings-save-feedback" class="status-indicator hidden">Salvo!</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lake-modal-body">
+          <!-- STEP 1: PROMPT AND CONTEXT -->
+          <div id="ai-step-prompt-container">
+            <div class="lake-form-group">
+              <div class="ai-step-label-row">
+                <label class="lake-form-label" for="ai-select-folder">1. Escolha a Pasta da Tabela</label>
+                <span class="ai-context-indicator">Contexto DuckDB Ativo</span>
+              </div>
+              <select id="ai-select-folder" class="lake-form-select">
+                <!-- Dynamically loaded folders -->
+              </select>
+              <!-- Badges of tables found in folder -->
+              <div class="ai-tables-badge-container" id="ai-folder-tables-list">
+                <!-- Badges populated dynamically -->
+              </div>
+            </div>
+
+            <div class="lake-form-group">
+              <div class="ai-step-label-row">
+                <label class="lake-form-label" for="ai-input-prompt">2. Descreva a Transformação Desejada</label>
+                <button type="button" id="btn-switch-paste-sql" class="btn-text-link">Ou cole um SQL (CTE) pronto</button>
+              </div>
+              <textarea id="ai-input-prompt" class="lake-form-input ai-prompt-textarea" rows="4" placeholder="Ex: Cruze a tabela venda com a arvore pelo id_prod. Filtre as vendas com valor > 10 e agrupe calculando o faturamento total por categoria de produto ordenado pelo maior valor."></textarea>
+              <div class="ai-prompt-chips">
+                <span class="ai-chip-title">Sugestões rápidas:</span>
+                <button type="button" class="ai-prompt-chip" data-prompt="Cruze a tabela venda com arvore pelo id_prod e faça um agrupamento somando o faturamento por ds_categoria ordenando do maior para o menor.">⚡ Vendas por Categoria</button>
+                <button type="button" class="ai-prompt-chip" data-prompt="Junte as tabelas estoque e arvore pelo id_prod e liste os produtos com quantidade em estoque menor que 50 ordenando por qt_estoque.">⚡ Estoque Baixo por Produto</button>
+                <button type="button" class="ai-prompt-chip" data-prompt="Cruze venda e estoque por id_prod, calcule o total de itens vendidos e compare com o estoque atual.">⚡ Vendas vs Estoque</button>
+              </div>
+            </div>
+
+            <div id="ai-generation-status" class="ai-status-box hidden">
+              <div class="ai-spinner"></div>
+              <span id="ai-status-text">O assistente está analisando o esquema e gerando as CTEs...</span>
+            </div>
+          </div>
+
+          <!-- STEP 2: PREVIEW & CONFIRMATION -->
+          <div id="ai-step-preview-container" class="hidden">
+            <div class="ai-preview-header">
+              <div class="ai-preview-badge">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Script CTE Gerado com Sucesso</span>
+              </div>
+              <span class="ai-preview-hint">Você pode editar ou refinar a consulta abaixo antes de criar os cartões:</span>
+            </div>
+
+            <div class="ai-code-editor-wrap">
+              <textarea id="ai-sql-preview" class="ai-sql-editor" rows="11" spellcheck="false"></textarea>
+            </div>
+
+            <div class="ai-transform-info">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              <span>Cada cláusula CTE <strong>(WITH step AS ...)</strong> será convertida em um cartão conectado por fios Bézier no Canvas.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="lake-modal-footer">
+          <!-- Footer for Step 1 -->
+          <div id="ai-footer-prompt" class="ai-footer-actions">
+            <button id="btn-cancel-ai" class="btn-ghost">Cancelar</button>
+            <button id="btn-run-ai-generate" class="btn-primary-lake ai-btn-gradient">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+              <span>Gerar Script SQL (CTE)</span>
+            </button>
+          </div>
+
+          <!-- Footer for Step 2 -->
+          <div id="ai-footer-preview" class="ai-footer-actions hidden">
+            <button id="btn-ai-back-prompt" class="btn-ghost">← Voltar ao Prompt</button>
+            <button id="btn-ai-confirm-cards" class="btn-primary-lake ai-btn-gradient-confirm">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="8" height="8" x="3" y="3" rx="2"/><rect width="8" height="8" x="13" y="3" rx="2"/><rect width="8" height="8" x="3" y="13" rx="2"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg>
+              <span>✨ Confirmar e Gerar Cartões no Canvas</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 5: Exportar Job Executável (Windows, Linux, VPS, AWS Lambda / Step Functions) -->
+    <div class="modal-backdrop hidden" id="modal-export-job">
+      <div class="lake-modal-card" style="width: 760px; max-width: 95vw;">
+        <div class="lake-modal-header">
+          <div class="lake-modal-title-wrap">
+            <svg class="icon icon-purple" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <div>
+              <h3 id="export-modal-title">Exportar Fluxo Executável & Agendamento</h3>
+              <p class="lake-modal-subtitle">Gere artefatos prontos para rodar no Windows (Task Scheduler), Linux VPS (Cron), AWS Lambda ou Step Functions</p>
+            </div>
+          </div>
+          <button id="btn-close-export-modal" class="btn-icon">&times;</button>
+        </div>
+        <div class="lake-modal-body">
+          <!-- Platform Tabs -->
+          <div class="export-tabs-nav" style="display:flex; gap:8px; border-bottom:1px solid #333; padding-bottom:8px; margin-bottom:12px;">
+            <button class="export-tab-btn active" data-target="export-tab-windows">🪟 Windows (.bat / Task Scheduler)</button>
+            <button class="export-tab-btn" data-target="export-tab-linux">🐧 Linux VPS (Docker / Cron)</button>
+            <button class="export-tab-btn" data-target="export-tab-lambda">☁️ AWS Lambda (Serverless)</button>
+            <button class="export-tab-btn" data-target="export-tab-step">⚡ Step Functions & Glue</button>
+          </div>
+
+          <!-- Tab Content 1: Windows -->
+          <div class="export-tab-pane" id="export-tab-windows">
+            <p style="font-size:12px; color:#cbd5e1; margin-bottom:8px;">
+              Execute este fluxo com 2 cliques na sua máquina local ou agende no <strong>Agendador de Tarefas do Windows (Task Scheduler)</strong>:
+            </p>
+            <pre class="dbt-code-block"><code id="code-export-windows"></code></pre>
+            <div style="display:flex; gap:8px; margin-top:10px;">
+              <button id="btn-download-bat" class="btn-subtle btn-xs">📥 Baixar Script (.bat)</button>
+              <button id="btn-download-sql" class="btn-subtle btn-xs">📥 Baixar Consulta (.sql)</button>
+              <button id="btn-copy-windows" class="btn-subtle btn-xs">📋 Copiar Comando</button>
+            </div>
+          </div>
+
+          <!-- Tab Content 2: Linux VPS / Docker -->
+          <div class="export-tab-pane hidden" id="export-tab-linux">
+            <p style="font-size:12px; color:#cbd5e1; margin-bottom:8px;">
+              Cole esta linha no seu crontab (<code>crontab -e</code>) na VPS ou rode dentro do container Docker:
+            </p>
+            <pre class="dbt-code-block"><code id="code-export-linux"></code></pre>
+            <div style="display:flex; gap:8px; margin-top:10px;">
+              <button id="btn-download-sh" class="btn-subtle btn-xs">📥 Baixar Script (.sh)</button>
+              <button id="btn-copy-linux" class="btn-subtle btn-xs">📋 Copiar Linha do Crontab</button>
+            </div>
+          </div>
+
+          <!-- Tab Content 3: AWS Lambda Serverless -->
+          <div class="export-tab-pane hidden" id="export-tab-lambda">
+            <p style="font-size:12px; color:#cbd5e1; margin-bottom:8px;">
+              Função Python autônoma (Serverless). Lê e grava direto no S3 via DuckDB HTTPFS. Agende com <strong>Amazon EventBridge (cron)</strong>:
+            </p>
+            <pre class="dbt-code-block" style="max-height:220px; overflow-y:auto;"><code id="code-export-lambda"></code></pre>
+            <div style="display:flex; gap:8px; margin-top:10px;">
+              <button id="btn-download-py" class="btn-subtle btn-xs">📥 Baixar lambda_function.py</button>
+              <button id="btn-copy-lambda" class="btn-subtle btn-xs">📋 Copiar Código Python</button>
+            </div>
+          </div>
+
+          <!-- Tab Content 4: Step Functions / Glue -->
+          <div class="export-tab-pane hidden" id="export-tab-step">
+            <p style="font-size:12px; color:#cbd5e1; margin-bottom:8px;">
+              Definição de máquina de estados para orquestrar múltiplos fluxos no <strong>AWS Step Functions</strong> ou rodar no <strong>AWS Glue Python Shell</strong>:
+            </p>
+            <pre class="dbt-code-block" style="max-height:220px; overflow-y:auto;"><code id="code-export-step"></code></pre>
+            <div style="display:flex; gap:8px; margin-top:10px;">
+              <button id="btn-copy-step" class="btn-subtle btn-xs">📋 Copiar Definição JSON</button>
+            </div>
+          </div>
+        </div>
+        <div class="lake-modal-footer">
+          <button id="btn-close-export-job" class="btn-ghost">Fechar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 6: Agendador de Jobs & Automação (Cron, Task Scheduler, AWS Lambda) -->
+    <div class="modal-backdrop hidden" id="modal-job-scheduler">
+      <div class="lake-modal-card scheduler-modal-card" style="width: 900px; max-width: 96vw;">
+        <div class="lake-modal-header">
+          <div class="lake-modal-title-wrap">
+            <svg class="icon icon-purple" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
+            <div>
+              <h3>Agendador de Jobs & Automações</h3>
+              <p class="lake-modal-subtitle">Selecione um fluxo do Lake, defina a frequência e gere agendamentos para Windows, VPS ou AWS Serverless</p>
+            </div>
+          </div>
+          <button id="btn-close-scheduler-modal" class="btn-icon">&times;</button>
+        </div>
+        <div class="lake-modal-body" style="padding-top: 14px;">
+          <div class="scheduler-layout-grid">
+            <!-- Left Column: Criar Novo Agendamento -->
+            <div class="scheduler-form-col">
+              <div class="scheduler-section-heading">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span>Configurar Novo Agendamento</span>
+              </div>
+
+              <!-- 1. Selecionar o Job Salvo -->
+              <div class="lake-form-group">
+                <label class="lake-form-label" for="select-scheduler-job">1. Selecionar Job de Carga Salvo</label>
+                <select id="select-scheduler-job" class="lake-form-select">
+                  <!-- Populated dynamically with state.savedJobs -->
+                </select>
+                <!-- Selected Job Details Card -->
+                <div id="scheduler-job-preview-card" class="scheduler-job-info-box">
+                  <div class="scheduler-job-info-title" id="sched-info-name">Nenhum job selecionado</div>
+                  <div class="scheduler-job-info-detail" id="sched-info-detail">Selecione um job acima para agendar.</div>
+                </div>
+              </div>
+
+              <!-- 2. Frequência / Quando Executar -->
+              <div class="lake-form-group">
+                <label class="lake-form-label" for="select-scheduler-frequency">2. Frequência de Execução</label>
+                <select id="select-scheduler-frequency" class="lake-form-select">
+                  <option value="hourly">A cada hora (0 * * * *)</option>
+                  <option value="daily" selected>Diariamente (Horário Fixo)</option>
+                  <option value="weekly">Semanalmente (Dia e Horário)</option>
+                  <option value="monthly">Mensalmente (Dia 1 de cada mês)</option>
+                  <option value="min15">A cada 15 minutos (*/15 * * * *)</option>
+                  <option value="custom">Personalizado (Expressão Cron manual)</option>
+                </select>
+              </div>
+
+              <!-- Horário configurável para Diário / Semanal -->
+              <div id="scheduler-time-row" class="lake-form-row" style="display:flex; gap:10px;">
+                <div class="lake-form-group" style="flex:1;">
+                  <label class="lake-form-label" for="input-scheduler-time">Horário de Execução</label>
+                  <input type="time" id="input-scheduler-time" class="lake-form-input" value="06:00">
+                </div>
+                <div id="scheduler-day-wrap" class="lake-form-group hidden" style="flex:1;">
+                  <label class="lake-form-label" for="select-scheduler-day">Dia da Semana</label>
+                  <select id="select-scheduler-day" class="lake-form-select">
+                    <option value="1">Segunda-feira</option>
+                    <option value="2">Terça-feira</option>
+                    <option value="3">Quarta-feira</option>
+                    <option value="4">Quinta-feira</option>
+                    <option value="5">Sexta-feira</option>
+                    <option value="6">Sábado</option>
+                    <option value="0">Domingo</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Campo Custom Cron -->
+              <div id="scheduler-custom-cron-wrap" class="lake-form-group hidden">
+                <label class="lake-form-label" for="input-scheduler-custom-cron">Expressão Cron (5 campos)</label>
+                <input type="text" id="input-scheduler-custom-cron" class="lake-form-input" placeholder="0 6 * * *">
+                <span class="lake-form-hint">Exemplo: <code>0 6 * * 1-5</code> (dias úteis às 06:00).</span>
+              </div>
+
+              <div class="scheduler-cron-summary" id="scheduler-cron-summary">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span id="scheduler-cron-summary-text">Executará todos os dias às 06:00 (0 6 * * *)</span>
+              </div>
+
+              <!-- 3. Plataforma de Execução -->
+              <div class="lake-form-group" style="margin-top: 12px;">
+                <label class="lake-form-label">3. Plataforma de Destino do Agendador</label>
+                <div class="scheduler-platform-selector">
+                  <label class="scheduler-platform-option">
+                    <input type="radio" name="scheduler-platform" value="windows" checked>
+                    <div class="scheduler-platform-card">
+                      <span class="platform-icon">🪟</span>
+                      <div class="platform-text">
+                        <strong>Local (Windows)</strong>
+                        <span>Task Scheduler / .bat</span>
+                      </div>
+                    </div>
+                  </label>
+                  <label class="scheduler-platform-option">
+                    <input type="radio" name="scheduler-platform" value="linux">
+                    <div class="scheduler-platform-card">
+                      <span class="platform-icon">🐧</span>
+                      <div class="platform-text">
+                        <strong>VPS (Linux)</strong>
+                        <span>Crontab / Docker</span>
+                      </div>
+                    </div>
+                  </label>
+                  <label class="scheduler-platform-option">
+                    <input type="radio" name="scheduler-platform" value="lambda">
+                    <div class="scheduler-platform-card">
+                      <span class="platform-icon">☁️</span>
+                      <div class="platform-text">
+                        <strong>AWS Serverless</strong>
+                        <span>Lambda + EventBridge</span>
+                      </div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <button id="btn-submit-create-schedule" class="btn-primary-lake" style="width: 100%; justify-content: center; margin-top: 14px;">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                <span>⚡ Criar Agendamento & Salvar Arquivos</span>
+              </button>
+            </div>
+
+            <!-- Right Column: Agendamentos Ativos & Arquivos Gerados -->
+            <div class="scheduler-list-col">
+              <div class="scheduler-section-heading" style="justify-content: space-between;">
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  <span>Agendamentos Ativos (<span id="schedules-count">0</span>)</span>
+                </div>
+                <span class="lake-badge-s3" style="font-size:10px;">lake/jobs/scripts</span>
+              </div>
+
+              <div id="scheduled-jobs-list" class="scheduled-jobs-list">
+                <!-- Dynamically populated schedules -->
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="lake-modal-footer">
+          <button id="btn-close-scheduler-footer" class="btn-ghost">Fechar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Centered Elegant Native HTML5 Dialog (replaces browser confirm/alert) -->
+    <dialog id="custom-app-dialog" class="custom-app-dialog">
+      <div class="custom-dialog-card">
+        <div class="custom-dialog-header">
+          <div class="custom-dialog-icon danger" id="custom-dialog-icon">
+            <svg viewBox="0 0 24 24"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+          </div>
+          <div class="custom-dialog-title-wrap">
+            <h3 id="custom-dialog-title" class="custom-dialog-title">Excluir Item</h3>
+            <p id="custom-dialog-message" class="custom-dialog-message">Tem certeza que deseja prosseguir?</p>
+          </div>
+        </div>
+        <div class="custom-dialog-footer">
+          <button type="button" id="custom-dialog-cancel" class="custom-dialog-btn btn-cancel">Cancelar</button>
+          <button type="button" id="custom-dialog-confirm" class="custom-dialog-btn btn-confirm-danger">Confirmar</button>
+        </div>
+      </div>
+    </dialog>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

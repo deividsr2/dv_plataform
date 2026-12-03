@@ -1,0 +1,101 @@
+﻿id_prod,ds_prod,id_tipo,ds_tipo,id_categoria,ds_categoria,id_subcategoria,ds_subcategoria,id_grupo,ds_grupo,id_subgrupo,ds_subgrupo,vlr_unitario
+1,vinho branco brasil 750ml,1,não perecivel,1,bebidas,1,bebidas alcolicas,1,vinhos,1,vinho branco,45.0
+2,vinho branco chile 750ml,1,não perecivel,1,bebidas,1,bebidas alcolicas,1,vinhos,1,vinho branco,78.0
+3,vinho tinto argentino 750ml,1,não perecivel,1,bebidas,1,bebidas alcolicas,1,vinhos,2,vinho tinto,65.0
+4,vinho tinto frances 750ml,1,não perecivel,1,bebidas,1,bebidas alcolicas,1,vinhos,2,vinho tinto,120.0
+5,cerveja pilsen lata 350ml,1,não perecivel,1,bebidas,1,bebidas alcolicas,2,cervejas,3,cerveja lata,4.5
+6,cerveja puramalte garrafa 600ml,1,não perecivel,1,bebidas,1,bebidas alcolicas,2,cervejas,4,cerveja garrafa,9.0
+7,refrigerante cola 2l,1,não perecivel,1,bebidas,2,bebidas nao alcolicas,3,refrigerantes,5,refrigerante cola,9.5
+8,refrigerante guarana 2l,1,não perecivel,1,bebidas,2,bebidas nao alcolicas,3,refrigerantes,6,refrigerante guarana,8.5
+9,suco de laranja caixa 1l,1,não perecivel,1,bebidas,2,bebidas nao alcolicas,4,sucos,7,suco de caixa,6.0
+10,agua mineral sem gas 500ml,1,não perecivel,1,bebidas,2,bebidas nao alcolicas,5,aguas,8,agua mineral,2.5
+11,macarrao espaguete 500g,1,não perecivel,2,mercearia,3,massas,6,macarrao,9,espaguete,5.2
+12,macarrao parafuso 500g,1,não perecivel,2,mercearia,3,massas,6,macarrao,10,parafuso,5.5
+13,arroz branco tipo 1 5kg,1,não perecivel,2,mercearia,4,graos,7,arroz,11,arroz branco,24.9
+14,arroz integral 1kg,1,não perecivel,2,mercearia,4,graos,7,arroz,12,arroz integral,7.9
+15,feijao carioca 1kg,1,não perecivel,2,mercearia,4,graos,8,feijao,13,feijao carioca,8.9
+16,feijao preto 1kg,1,não perecivel,2,mercearia,4,graos,8,feijao,14,feijao preto,8.5
+17,biscoito waffer chocolate 140g,1,não perecivel,2,mercearia,5,biscoitos,9,biscoito doce,15,waffer,4.0
+18,biscoito recheado morango 130g,1,não perecivel,2,mercearia,5,biscoitos,9,biscoito doce,16,recheado,3.8
+19,cafe torrado e moido 500g,1,não perecivel,2,mercearia,6,cafe e chas,10,cafe,17,cafe moido,18.0
+20,queijo mussarela kg,1,não perecivel,3,frios e laticinios,7,queijos,11,queijos amarelos,18,mussarela,42.0
+21,queijo prato kg,1,não perecivel,3,frios e laticinios,7,queijos,11,queijos amarelos,19,prato,46.0
+22,iogurte natural 170g,1,não perecivel,3,frios e laticinios,8,iogurtes,12,iogurte copo,20,natural,3.5
+23,leite integral 1l,1,não perecivel,3,frios e laticinios,9,laticinios,13,leite liquido,21,leite integral,5.2
+24,contrafile bovino kg,2,pereciveis,4,carnes,10,cortes bovinos,14,carne bovina,22,contrafile,49.9
+25,patinho bovino kg,2,pereciveis,4,carnes,10,cortes bovinos,14,carne bovina,23,patinho,44.9
+26,carre suino kg,2,pereciveis,4,carnes,11,carne suina,15,carne suina,24,carre suino,30.0
+27,costelinha suina kg,2,pereciveis,4,carnes,11,carne suina,15,carne suina,25,costelinha,27.5
+28,peito de frango kg,2,pereciveis,4,carnes,12,aves,16,frango,26,peito de frango,18.5
+29,coxa e sobrecoxa frango kg,2,pereciveis,4,carnes,12,aves,16,frango,27,coxa e sobrecoxa,14.5
+30,maca gala kg,2,pereciveis,5,hortifruti,13,frutas frescas,17,frutas,28,maca,9.9
+31,banana nanica kg,2,pereciveis,5,hortifruti,13,frutas frescas,17,frutas,29,banana,6.9
+32,alface crespa unidade,2,pereciveis,5,hortifruti,14,verduras,18,folhosas,30,alface,3.0
+33,tomate italiano kg,2,pereciveis,5,hortifruti,15,legumes,19,legumes frescos,31,tomate,8.9
+34,pao frances kg,2,pereciveis,6,padaria,16,paes,20,pao frances,32,pao frances kg,16.0
+35,bolo de chocolate kg,2,pereciveis,6,padaria,17,confeitaria,21,bolos,33,bolo confeitado,35.0
+36,desinfetante pinho 500ml,3,limpeza,7,limpeza domestica,18,desinfetantes,22,limpeza geral,34,desinfetante,7.5
+37,detergente liquido 500ml,3,limpeza,7,limpeza domestica,19,detergentes,23,lava loucas,35,detergente,2.5
+38,sabao em po 1kg,3,limpeza,8,lavanderia,20,cuidado roupas,24,sabao em po,36,sabao em po 1kg,11.5
+39,amaciante 2l,3,limpeza,8,lavanderia,20,cuidado roupas,25,amaciantes,37,amaciante,14.0
+40,shampoo anticaspa 400ml,4,higiene pessoal,9,cuidados pessoais,21,cabelo,26,shampoos,38,shampoo,22.0
+41,creme dental 90g,4,higiene pessoal,9,cuidados pessoais,22,higiene bucal,27,creme dental,39,creme dental,4.5
+42,desodorante aerosol 150ml,4,higiene pessoal,10,perfumaria,23,desodorantes,28,desodorante,40,aerosol,15.0
+43,vinho branco brasil premium 43,1,não perecivel,1,bebidas,1,bebidas alcolicas,1,vinhos,1,vinho branco,56.25
+44,vinho branco chile premium 44,1,não perecivel,1,bebidas,1,bebidas alcolicas,1,vinhos,1,vinho branco,97.5
+45,vinho tinto argentino premium 45,1,não perecivel,1,bebidas,1,bebidas alcolicas,1,vinhos,2,vinho tinto,81.25
+46,vinho tinto frances premium 46,1,não perecivel,1,bebidas,1,bebidas alcolicas,1,vinhos,2,vinho tinto,150.0
+47,cerveja pilsen lata premium 47,1,não perecivel,1,bebidas,1,bebidas alcolicas,2,cervejas,3,cerveja lata,5.62
+48,cerveja puramalte garrafa premium 48,1,não perecivel,1,bebidas,1,bebidas alcolicas,2,cervejas,4,cerveja garrafa,11.25
+49,refrigerante cola premium 49,1,não perecivel,1,bebidas,2,bebidas nao alcolicas,3,refrigerantes,5,refrigerante cola,11.88
+50,refrigerante guarana premium 50,1,não perecivel,1,bebidas,2,bebidas nao alcolicas,3,refrigerantes,6,refrigerante guarana,10.62
+51,suco de laranja caixa premium 51,1,não perecivel,1,bebidas,2,bebidas nao alcolicas,4,sucos,7,suco de caixa,7.5
+52,agua mineral sem gas premium 52,1,não perecivel,1,bebidas,2,bebidas nao alcolicas,5,aguas,8,agua mineral,3.12
+53,macarrao espaguete premium 53,1,não perecivel,2,mercearia,3,massas,6,macarrao,9,espaguete,6.5
+54,macarrao parafuso premium 54,1,não perecivel,2,mercearia,3,massas,6,macarrao,10,parafuso,6.88
+55,arroz branco tipo 1 premium 55,1,não perecivel,2,mercearia,4,graos,7,arroz,11,arroz branco,31.12
+56,arroz integral premium 56,1,não perecivel,2,mercearia,4,graos,7,arroz,12,arroz integral,9.88
+57,feijao carioca premium 57,1,não perecivel,2,mercearia,4,graos,8,feijao,13,feijao carioca,11.12
+58,feijao preto premium 58,1,não perecivel,2,mercearia,4,graos,8,feijao,14,feijao preto,10.62
+59,biscoito waffer chocolate premium 59,1,não perecivel,2,mercearia,5,biscoitos,9,biscoito doce,15,waffer,5.0
+60,biscoito recheado morango premium 60,1,não perecivel,2,mercearia,5,biscoitos,9,biscoito doce,16,recheado,4.75
+61,cafe torrado e moido premium 61,1,não perecivel,2,mercearia,6,cafe e chas,10,cafe,17,cafe moido,22.5
+62,queijo mussarela premium 62,1,não perecivel,3,frios e laticinios,7,queijos,11,queijos amarelos,18,mussarela,52.5
+63,queijo prato premium 63,1,não perecivel,3,frios e laticinios,7,queijos,11,queijos amarelos,19,prato,57.5
+64,iogurte natural premium 64,1,não perecivel,3,frios e laticinios,8,iogurtes,12,iogurte copo,20,natural,4.38
+65,leite integral premium 65,1,não perecivel,3,frios e laticinios,9,laticinios,13,leite liquido,21,leite integral,6.5
+66,contrafile bovino premium 66,2,pereciveis,4,carnes,10,cortes bovinos,14,carne bovina,22,contrafile,62.38
+67,patinho bovino premium 67,2,pereciveis,4,carnes,10,cortes bovinos,14,carne bovina,23,patinho,56.12
+68,carre suino premium 68,2,pereciveis,4,carnes,11,carne suina,15,carne suina,24,carre suino,37.5
+69,costelinha suina premium 69,2,pereciveis,4,carnes,11,carne suina,15,carne suina,25,costelinha,34.38
+70,peito de frango premium 70,2,pereciveis,4,carnes,12,aves,16,frango,26,peito de frango,23.12
+71,coxa e sobrecoxa frango premium 71,2,pereciveis,4,carnes,12,aves,16,frango,27,coxa e sobrecoxa,18.12
+72,maca gala premium 72,2,pereciveis,5,hortifruti,13,frutas frescas,17,frutas,28,maca,12.38
+73,banana nanica premium 73,2,pereciveis,5,hortifruti,13,frutas frescas,17,frutas,29,banana,8.62
+74,alface crespa premium 74,2,pereciveis,5,hortifruti,14,verduras,18,folhosas,30,alface,3.75
+75,tomate italiano premium 75,2,pereciveis,5,hortifruti,15,legumes,19,legumes frescos,31,tomate,11.12
+76,pao frances premium 76,2,pereciveis,6,padaria,16,paes,20,pao frances,32,pao frances kg,20.0
+77,bolo de chocolate premium 77,2,pereciveis,6,padaria,17,confeitaria,21,bolos,33,bolo confeitado,43.75
+78,desinfetante pinho premium 78,3,limpeza,7,limpeza domestica,18,desinfetantes,22,limpeza geral,34,desinfetante,9.38
+79,detergente liquido premium 79,3,limpeza,7,limpeza domestica,19,detergentes,23,lava loucas,35,detergente,3.12
+80,sabao em po premium 80,3,limpeza,8,lavanderia,20,cuidado roupas,24,sabao em po,36,sabao em po 1kg,14.38
+81,amaciante premium 81,3,limpeza,8,lavanderia,20,cuidado roupas,25,amaciantes,37,amaciante,17.5
+82,shampoo anticaspa premium 82,4,higiene pessoal,9,cuidados pessoais,21,cabelo,26,shampoos,38,shampoo,27.5
+83,creme dental premium 83,4,higiene pessoal,9,cuidados pessoais,22,higiene bucal,27,creme dental,39,creme dental,5.62
+84,desodorante aerosol premium 84,4,higiene pessoal,10,perfumaria,23,desodorantes,28,desodorante,40,aerosol,18.75
+85,vinho branco brasil premium 85,1,não perecivel,1,bebidas,1,bebidas alcolicas,1,vinhos,1,vinho branco,56.25
+86,vinho branco chile premium 86,1,não perecivel,1,bebidas,1,bebidas alcolicas,1,vinhos,1,vinho branco,97.5
+87,vinho tinto argentino premium 87,1,não perecivel,1,bebidas,1,bebidas alcolicas,1,vinhos,2,vinho tinto,81.25
+88,vinho tinto frances premium 88,1,não perecivel,1,bebidas,1,bebidas alcolicas,1,vinhos,2,vinho tinto,150.0
+89,cerveja pilsen lata premium 89,1,não perecivel,1,bebidas,1,bebidas alcolicas,2,cervejas,3,cerveja lata,5.62
+90,cerveja puramalte garrafa premium 90,1,não perecivel,1,bebidas,1,bebidas alcolicas,2,cervejas,4,cerveja garrafa,11.25
+91,refrigerante cola premium 91,1,não perecivel,1,bebidas,2,bebidas nao alcolicas,3,refrigerantes,5,refrigerante cola,11.88
+92,refrigerante guarana premium 92,1,não perecivel,1,bebidas,2,bebidas nao alcolicas,3,refrigerantes,6,refrigerante guarana,10.62
+93,suco de laranja caixa premium 93,1,não perecivel,1,bebidas,2,bebidas nao alcolicas,4,sucos,7,suco de caixa,7.5
+94,agua mineral sem gas premium 94,1,não perecivel,1,bebidas,2,bebidas nao alcolicas,5,aguas,8,agua mineral,3.12
+95,macarrao espaguete premium 95,1,não perecivel,2,mercearia,3,massas,6,macarrao,9,espaguete,6.5
+96,macarrao parafuso premium 96,1,não perecivel,2,mercearia,3,massas,6,macarrao,10,parafuso,6.88
+97,arroz branco tipo 1 premium 97,1,não perecivel,2,mercearia,4,graos,7,arroz,11,arroz branco,31.12
+98,arroz integral premium 98,1,não perecivel,2,mercearia,4,graos,7,arroz,12,arroz integral,9.88
+99,feijao carioca premium 99,1,não perecivel,2,mercearia,4,graos,8,feijao,13,feijao carioca,11.12
+100,feijao preto premium 100,1,não perecivel,2,mercearia,4,graos,8,feijao,14,feijao preto,10.62

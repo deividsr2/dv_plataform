@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  obsidian-lakehouse:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: obsidian_lakehouse
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - NODE_ENV=production
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      # Persiste todas as tabelas e jobs gerados no Lake Local
+      - ./lake:/app/lake
+      # Arquivo de credenciais S3 (caso exista)
+      - ./.env:/app/.env:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+

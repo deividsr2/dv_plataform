@@ -1,0 +1,20 @@
+[
+  {
+    "id": "sched-1793396248660",
+    "jobId": "job-tt7j10u",
+    "jobName": "Carga analise_estoque",
+    "platform": "windows",
+    "cronExpr": "0 6 * * *",
+    "frequencyText": "Todos os dias às 06:00",
+    "targetOutput": "vendas/analise_estoque.parquet",
+    "safeName": "carga_analise_estoque",
+    "savedFiles": [
+      "lake/jobs/scripts/carga_analise_estoque.sql",
+      "lake/jobs/scripts/carga_analise_estoque.bat",
+      "lake/jobs/scripts/carga_analise_estoque.sh",
+      "lake/jobs/scripts/lambda_carga_analise_estoque.py"
+    ],
+    "commandToRun": "schtasks /create /tn \"analise_estoque_job\" /tr \"\"%CD%\\lake\\jobs\\scripts\\analise_estoque.bat\"\" /sc daily /st 06:00",
+    "createdAt": 1793396248660
+  }
+]

@@ -1,0 +1,45 @@
+{
+  "Comment": "Pipeline Serverless DuckDB orquestrado via AWS Step Functions",
+  "StartAt": "ExecutarJobDuckDB",
+  "States": {
+    "ExecutarJobDuckDB": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "arn:aws:lambda:us-east-1:123456789012:function:DuckDbJobRunner",
+        "Payload": {
+          "sql.$": "$.sql",
+          "output.$": "$.output",
+          "mode.$": "$.mode",
+          "key.$": "$.key"
+        }
+      },
+      "Retry": [
+        {
+          "ErrorEquals": ["Lambda.ServiceException", "Lambda.AWSLambdaException", "Lambda.SdkClientException"],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Next": "FalhaNoJob"
+        }
+      ],
+      "Next": "JobSucesso"
+    },
+    "JobSucesso": {
+      "Type": "Pass",
+      "Result": "Carga concluída com sucesso no Data Lake S3 via DuckDB Serverless!",
+      "End": true
+    },
+    "FalhaNoJob": {
+      "Type": "Fail",
+      "Error": "JobExecutionFailed",
+      "Cause": "Erro ao executar o pipeline DuckDB."
+    }
+  }
+}
+
