@@ -1,0 +1,19 @@
+{
+  "name": "dv_dash_gerador_html",
+  "version": "1.0.0",
+  "description": "Gerador de Dashboards HTML com IA Copilot, DuckDB e AWS S3 Lakehouse",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "dashboard",
+    "duckdb",
+    "lakehouse",
+    "ai",
+    "parquet",
+    "chartjs"
+  ],
+  "author": "Deivid",
+  "license": "MIT"
+}

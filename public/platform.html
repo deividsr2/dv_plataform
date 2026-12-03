@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DV Platform — Lakehouse, BI &amp; SQL Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void: #080c16;
+      --bg-surface: rgba(17, 24, 39, 0.72);
+      --bg-card: rgba(15, 23, 42, 0.82);
+      --border-glass: rgba(148, 163, 184, 0.14);
+      --border-hover: rgba(99, 102, 241, 0.5);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-indigo: #6366f1;
+      --accent-emerald: #10b981;
+      --accent-sky: #38bdf8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.16), transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.12), transparent 38%),
+        radial-gradient(circle at 50% 90%, rgba(56, 189, 248, 0.1), transparent 45%),
+        var(--bg-void);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+    }
+
+    .platform-window {
+      width: 100%;
+      max-width: 1220px;
+      margin: auto;
+      background: rgba(13, 18, 30, 0.78);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border-glass);
+      border-radius: 22px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .platform-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 26px;
+      border-bottom: 1px solid var(--border-glass);
+      background: rgba(15, 23, 42, 0.55);
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .mac-dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .mac-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+    .mac-dot.red { background: #ff5f56; }
+    .mac-dot.yellow { background: #ffbd2e; }
+    .mac-dot.green { background: #27c93f; }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #6366f1, #3b82f6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      letter-spacing: -0.02em;
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.35);
+    }
+    .brand-lockup strong { font-size: 0.96rem; display: block; line-height: 1.15; }
+    .brand-lockup span { font-size: 0.74rem; color: var(--text-muted); }
+
+    .topbar-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pill {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      background: rgba(30, 41, 59, 0.5);
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-pill:hover {
+      color: #fff;
+      border-color: rgba(99, 102, 241, 0.55);
+      background: rgba(99, 102, 241, 0.16);
+      transform: translateY(-1px);
+    }
+    .nav-pill.portal {
+      color: #a5b4fc;
+      border-color: rgba(99, 102, 241, 0.28);
+    }
+
+    .platform-body {
+      padding: 34px 30px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .hero-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .hero-text h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 8px;
+      background: linear-gradient(120deg, #ffffff 30%, #a5b4fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-text p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      max-width: 650px;
+      line-height: 1.5;
+    }
+
+    .env-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      background: rgba(16, 185, 129, 0.08);
+      font-size: 0.78rem;
+      color: #6ee7b7;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .env-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 10px #10b981;
+    }
+
+    /* Telemetry Strip */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stat-tile {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border-glass);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .stat-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+    }
+    .stat-sub {
+      font-size: 0.74rem;
+      color: #64748b;
+    }
+
+    /* 3 Modules Grid */
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .module-card {
+      position: relative;
+      text-decoration: none;
+      color: inherit;
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      border-radius: 18px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      overflow: hidden;
+    }
+
+    .module-card::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      opacity: 0.85;
+    }
+    .module-card.flow::before { background: linear-gradient(90deg, #10b981, #34d399); }
+    .module-card.dash::before { background: linear-gradient(90deg, #6366f1, #8b5cf6); }
+    .module-card.lab::before  { background: linear-gradient(90deg, #0ea5e9, #38bdf8); }
+
+    .module-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-hover);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.4);
+    }
+    .module-card.flow:hover { border-color: rgba(16, 185, 129, 0.55); }
+    .module-card.lab:hover  { border-color: rgba(56, 189, 248, 0.55); }
+
+    .mod-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .mod-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .flow .mod-icon { background: rgba(16, 185, 129, 0.14); color: #34d399; }
+    .dash .mod-icon { background: rgba(99, 102, 241, 0.16); color: #a5b4fc; }
+    .lab .mod-icon  { background: rgba(56, 189, 248, 0.14); color: #38bdf8; }
+
+    .mod-step {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.1);
+      color: var(--text-muted);
+    }
+
+    .module-card h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: -0.01em;
+    }
+
+    .module-card p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .mod-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mod-tag {
+      font-size: 0.71rem;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      color: #cbd5e1;
+    }
+
+    .mod-cta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 14px;
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .flow .mod-cta { color: #34d399; }
+    .dash .mod-cta { color: #a5b4fc; }
+    .lab .mod-cta  { color: #38bdf8; }
+
+    /* Footer / Author Contact */
+    .platform-footer {
+      border-top: 1px solid var(--border-glass);
+      background: rgba(11, 15, 25, 0.75);
+      padding: 16px 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .author-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .author-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(99, 102, 241, 0.22);
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      color: #c7d2fe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.72rem;
+    }
+
+    .contact-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .contact-chip {
+      text-decoration: none;
+      color: #cbd5e1;
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.77rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+    .contact-chip:hover {
+      border-color: rgba(99, 102, 241, 0.5);
+      color: #fff;
+      background: rgba(99, 102, 241, 0.18);
+    }
+
+    @media (max-width: 960px) {
+      .telemetry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .modules-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="platform-window">
+    <!-- Top Window Bar -->
+    <header class="platform-topbar">
+      <div class="topbar-left">
+        <div class="mac-dots">
+          <span class="mac-dot red"></span>
+          <span class="mac-dot yellow"></span>
+          <span class="mac-dot green"></span>
+        </div>
+        <div class="brand-lockup">
+          <div class="brand-badge">DV</div>
+          <div>
+            <strong>DV Platform</strong>
+            <span>Suíte Unificada Data Lake, SQL Lab &amp; BI Studio</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="topbar-nav">
+        <a href="/flow/" class="nav-pill">⚡ DV Flow</a>
+        <a href="/dash" class="nav-pill">📊 DV Dash</a>
+        <a href="/lab/" class="nav-pill">🧪 DV Lab</a>
+        <a href="/portal.html" class="nav-pill portal">🌐 Portal BI</a>
+      </nav>
+    </header>
+
+    <main class="platform-body">
+      <div class="hero-row">
+        <div class="hero-text">
+          <h1>Arquitetura Lakehouse Ponta a Ponta</h1>
+          <p>Envie e transforme dados no S3 com o <strong>DV Flow</strong>, explore tabelas com notebooks SQL no <strong>DV Lab</strong> e publique painéis com governança RLS no <strong>DV Dash</strong>.</p>
+        </div>
+        <div class="env-chip" id="envStatusChip">
+          <span class="env-dot"></span>
+          <span id="envStatusText">S3: dsr-flowlake-lakehouse · DuckDB Ativo</span>
+        </div>
+      </div>
+
+      <!-- Compact Real-Time Platform Telemetry -->
+      <section class="telemetry-grid">
+        <div class="stat-tile">
+          <span class="stat-label">Data Lake Local + S3</span>
+          <span class="stat-value" id="statTables">—</span>
+          <span class="stat-sub" id="statBucketSub">Bucket dsr-flowlake-lakehouse</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">Dashboards Publicados</span>
+          <span class="stat-value" id="statDashes">—</span>
+          <span class="stat-sub" id="statUsersSub">Usuários &amp; Grupos RLS</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">Jobs &amp; Agendamentos</span>
+          <span class="stat-value" id="statSchedules">—</span>
+          <span class="stat-sub">Automação Cron / Lambda / BAT</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">Notebooks SQL Salvos</span>
+          <span class="stat-value" id="statNotebooks">—</span>
+          <span class="stat-sub">Monaco Editor + DuckDB Engine</span>
+        </div>
+      </section>
+
+      <!-- 3 Core Modules -->
+      <section class="modules-grid">
+        <!-- 1. DV Flow -->
+        <a href="/flow/" class="module-card flow">
+          <div>
+            <div class="mod-head">
+              <div class="mod-icon">⚡</div>
+              <span class="mod-step">01 · INGESTÃO &amp; ETL</span>
+            </div>
+            <h2>DV Flow</h2>
+            <p>Upload para o Data Lake (S3 e local), conversão automática para Parquet ZSTD, catálogo de schemas, notas Markdown, IA para CTEs e agendador de scripts.</p>
+            <div class="mod-tags">
+              <span class="mod-tag">Upload S3</span>
+              <span class="mod-tag">Parquet ZSTD</span>
+              <span class="mod-tag">Pipelines CTE</span>
+              <span class="mod-tag">Agendamentos</span>
+            </div>
+          </div>
+          <div class="mod-cta">
+            <span>Abrir DV Flow</span>
+            <span>→</span>
+          </div>
+        </a>
+
+        <!-- 2. DV Dash -->
+        <a href="/dash" class="module-card dash">
+          <div>
+            <div class="mod-head">
+              <div class="mod-icon">📊</div>
+              <span class="mod-step">02 · BI &amp; GOVERNANÇA</span>
+            </div>
+            <h2>DV Dash</h2>
+            <p>Construtor visual de dashboards HTML + IA Copilot direto do Parquet no S3, publicação versionada, Portal Workspace, Tokens expiráveis, RLS e auditoria.</p>
+            <div class="mod-tags">
+              <span class="mod-tag">Studio Visual</span>
+              <span class="mod-tag">IA Copilot</span>
+              <span class="mod-tag">DynamoDB + SES</span>
+              <span class="mod-tag">Regras RLS</span>
+            </div>
+          </div>
+          <div class="mod-cta">
+            <span>Abrir DV Dash</span>
+            <span>→</span>
+          </div>
+        </a>
+
+        <!-- 3. DV Lab -->
+        <a href="/lab/" class="module-card lab">
+          <div>
+            <div class="mod-head">
+              <div class="mod-icon">🧪</div>
+              <span class="mod-step">03 · SQL NOTEBOOK</span>
+            </div>
+            <h2>DV Lab</h2>
+            <p>Ambiente interativo estilo notebook com Monaco Editor para consultar qualquer tabela S3/Parquet com DuckDB, salvar notebooks, plotar gráficos e exportar.</p>
+            <div class="mod-tags">
+              <span class="mod-tag">Monaco JS</span>
+              <span class="mod-tag">Células SQL &amp; MD</span>
+              <span class="mod-tag">DuckDB HTTPFS</span>
+              <span class="mod-tag">Salvar no Lake</span>
+            </div>
+          </div>
+          <div class="mod-cta">
+            <span>Abrir DV Lab</span>
+            <span>→</span>
+          </div>
+        </a>
+      </section>
+    </main>
+
+    <!-- Footer with Author Contact & LinkedIn -->
+    <footer class="platform-footer">
+      <div class="author-info">
+        <div class="author-avatar">DR</div>
+        <div>
+          <strong style="color:#e2e8f0;">Deivid Rodrigues</strong>
+          <span style="margin-left:6px;">· Engenharia de Dados &amp; Analytics</span>
+        </div>
+      </div>
+
+      <div class="contact-links">
+        <a href="https://wa.me/5527998274822" target="_blank" rel="noopener" class="contact-chip" title="WhatsApp / Telefone">
+          📱 27 - 998274822
+        </a>
+        <a href="mailto:deividsr.rodrigues@gmail.com" class="contact-chip" title="Enviar e-mail">
+          ✉️ deividsr.rodrigues@gmail.com
+        </a>
+        <a href="https://www.linkedin.com/in/deivid-rodrigues-02dsr/" target="_blank" rel="noopener" class="contact-chip" title="Perfil no LinkedIn">
+          💼 LinkedIn
+        </a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (async function loadPlatformSummary() {
+      try {
+        const res = await fetch('/api/platform/summary');
+        const data = await res.json();
+        if (!data.success) return;
+        document.getElementById('statTables').textContent = `${data.localTablesCount || 0} locais + S3`;
+        document.getElementById('statBucketSub').textContent = `Bucket ${data.bucket} (${data.region})`;
+        document.getElementById('statDashes').textContent = String(data.dashboardsCount ?? 0);
+        document.getElementById('statUsersSub').textContent = `${data.usersCount ?? 0} usuários · ${data.groupsCount ?? 0} grupos`;
+        document.getElementById('statSchedules').textContent = String(data.schedulesCount ?? 0);
+        document.getElementById('statNotebooks').textContent = String(data.notebooksCount ?? 0);
+        document.getElementById('envStatusText').textContent = `S3: ${data.bucket} · Engine: ${data.duckdbBin}`;
+      } catch (e) {
+        console.warn('Falha ao carregar resumo da plataforma:', e);
+      }
+    })();
+  </script>
+</body>
+</html>

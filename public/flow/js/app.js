@@ -35,8 +35,11 @@
       const titleEl = document.getElementById('custom-dialog-title');
       const msgEl = document.getElementById('custom-dialog-message');
       const iconEl = document.getElementById('custom-dialog-icon');
+      const inputWrap = document.getElementById('custom-dialog-input-wrap');
       const btnCancel = document.getElementById('custom-dialog-cancel');
       const btnConfirm = document.getElementById('custom-dialog-confirm');
+
+      if (inputWrap) inputWrap.classList.add('hidden');
 
       if (titleEl) titleEl.textContent = title;
       if (msgEl) msgEl.textContent = message;
@@ -123,8 +126,11 @@
       const titleEl = document.getElementById('custom-dialog-title');
       const msgEl = document.getElementById('custom-dialog-message');
       const iconEl = document.getElementById('custom-dialog-icon');
+      const inputWrap = document.getElementById('custom-dialog-input-wrap');
       const btnCancel = document.getElementById('custom-dialog-cancel');
       const btnConfirm = document.getElementById('custom-dialog-confirm');
+
+      if (inputWrap) inputWrap.classList.add('hidden');
 
       if (titleEl) titleEl.textContent = title;
       if (msgEl) msgEl.textContent = message;
@@ -186,6 +192,111 @@
         cleanup();
         window.alert(message);
         resolve();
+      }
+    });
+  }
+
+  function showPromptDialog({
+    title = 'Novo Projeto',
+    message = 'Informe o nome:',
+    placeholder = 'Digite aqui...',
+    defaultValue = '',
+    confirmText = 'Confirmar',
+    cancelText = 'Cancelar',
+    icon = 'folder'
+  } = {}) {
+    return new Promise((resolve) => {
+      const dialog = document.getElementById('custom-app-dialog');
+      const inputWrap = document.getElementById('custom-dialog-input-wrap');
+      const inputEl = document.getElementById('custom-dialog-input');
+      if (!dialog || !inputWrap || !inputEl || typeof dialog.showModal !== 'function') {
+        resolve(window.prompt(message, defaultValue));
+        return;
+      }
+
+      const titleEl = document.getElementById('custom-dialog-title');
+      const msgEl = document.getElementById('custom-dialog-message');
+      const iconEl = document.getElementById('custom-dialog-icon');
+      const btnCancel = document.getElementById('custom-dialog-cancel');
+      const btnConfirm = document.getElementById('custom-dialog-confirm');
+
+      if (titleEl) titleEl.textContent = title;
+      if (msgEl) msgEl.textContent = message;
+
+      const iconSvgs = {
+        folder: '<svg viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><line x1="12" x2="12" y1="11" y2="17"/><line x1="9" x2="15" y1="14" y2="14"/></svg>',
+        edit: '<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
+        image: '<svg viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>'
+      };
+
+      if (iconEl) {
+        iconEl.className = 'custom-dialog-icon info';
+        iconEl.innerHTML = iconSvgs[icon] || iconSvgs.folder;
+      }
+
+      inputWrap.classList.remove('hidden');
+      inputEl.value = defaultValue || '';
+      inputEl.placeholder = placeholder || '';
+
+      if (btnCancel) {
+        btnCancel.style.display = 'inline-flex';
+        btnCancel.textContent = cancelText;
+      }
+      if (btnConfirm) {
+        btnConfirm.textContent = confirmText;
+        btnConfirm.className = 'custom-dialog-btn btn-confirm-primary';
+      }
+
+      let isResolved = false;
+      const finish = (val) => {
+        if (isResolved) return;
+        isResolved = true;
+        cleanup();
+        inputWrap.classList.add('hidden');
+        try { dialog.close(); } catch (_) {}
+        resolve(val);
+      };
+
+      const onConfirm = () => finish(inputEl.value);
+      const onCancel = () => finish(null);
+      const onKeyDown = (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          finish(inputEl.value);
+        }
+      };
+      const onNativeCancel = (e) => {
+        e.preventDefault();
+        finish(null);
+      };
+      const onBackdropClick = (e) => {
+        if (e.target === dialog) finish(null);
+      };
+
+      const cleanup = () => {
+        if (btnConfirm) btnConfirm.removeEventListener('click', onConfirm);
+        if (btnCancel) btnCancel.removeEventListener('click', onCancel);
+        inputEl.removeEventListener('keydown', onKeyDown);
+        dialog.removeEventListener('cancel', onNativeCancel);
+        dialog.removeEventListener('click', onBackdropClick);
+      };
+
+      if (btnConfirm) btnConfirm.addEventListener('click', onConfirm);
+      if (btnCancel) btnCancel.addEventListener('click', onCancel);
+      inputEl.addEventListener('keydown', onKeyDown);
+      dialog.addEventListener('cancel', onNativeCancel);
+      dialog.addEventListener('click', onBackdropClick);
+
+      try {
+        dialog.showModal();
+        setTimeout(() => {
+          inputEl.focus();
+          inputEl.select();
+        }, 20);
+      } catch (err) {
+        cleanup();
+        inputWrap.classList.add('hidden');
+        resolve(window.prompt(message, defaultValue));
       }
     });
   }
@@ -1332,8 +1443,14 @@ Conectado com: [[Bem-vindo ao Obsidian Web]]. #obsidian #grafo`,
     openNote(newNote.id);
   }
 
-  function createNewFolder() {
-    const name = prompt('Nome da nova pasta:');
+  async function createNewFolder() {
+    const name = await showPromptDialog({
+      title: 'Novo Projeto',
+      message: 'Informe o nome do novo projeto para organizar seus scripts e fluxos:',
+      placeholder: 'Ex: vendas_comercial',
+      confirmText: 'Criar Projeto',
+      icon: 'folder'
+    });
     if (!name || !name.trim()) return;
 
     const newFolder = {
@@ -3033,9 +3150,15 @@ Conectado com: [[Bem-vindo ao Obsidian Web]]. #obsidian #grafo`,
       if (e.target === DOM.selectNoteModal) DOM.selectNoteModal.classList.add('hidden');
     });
 
-    DOM.btnAddMediaCard.addEventListener('click', () => {
-      const url = prompt('Insira a URL de uma imagem para o cartão (ex: https://...):');
-      if (!url) return;
+    DOM.btnAddMediaCard.addEventListener('click', async () => {
+      const url = await showPromptDialog({
+        title: 'Adicionar Mídia ao Fluxo',
+        message: 'Insira a URL de uma imagem para o cartão:',
+        placeholder: 'https://...',
+        confirmText: 'Adicionar',
+        icon: 'image'
+      });
+      if (!url || !url.trim()) return;
       const canvas = getActiveCanvas();
       if (!canvas) return;
 
@@ -6537,8 +6660,14 @@ SELECT * FROM passo_2;`;
     items.push({
       icon: '<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
       label: 'Renomear',
-      action: () => {
-        const newTitle = prompt('Novo nome para este cartão/nota:', title);
+      action: async () => {
+        const newTitle = await showPromptDialog({
+          title: 'Renomear Cartão / Script',
+          message: 'Digite o novo nome:',
+          defaultValue: title,
+          confirmText: 'Salvar Nome',
+          icon: 'edit'
+        });
         if (newTitle && newTitle.trim() && newTitle.trim() !== title) {
           node.title = newTitle.trim();
           if (node.noteId) {
@@ -6919,7 +7048,7 @@ SELECT * FROM passo_2;`;
     if (isCanvas) {
       items.push({
         icon: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
-        label: 'Nova Nota neste Canvas',
+        label: 'Novo Script neste Fluxo',
         action: () => addCardToCanvas(item.id)
       });
       items.push({ divider: true });
@@ -6927,7 +7056,7 @@ SELECT * FROM passo_2;`;
 
     items.push({
       icon: '<svg viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>',
-      label: 'Mover para pasta...',
+      label: 'Mover para projeto...',
       action: () => openMoveFileModal(item, type)
     });
 
@@ -6944,8 +7073,14 @@ SELECT * FROM passo_2;`;
     items.push({
       icon: '<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
       label: 'Renomear',
-      action: () => {
-        const newName = prompt('Renomear para:', title);
+      action: async () => {
+        const newName = await showPromptDialog({
+          title: isCanvas ? 'Renomear Fluxo' : 'Renomear Script',
+          message: 'Informe o novo nome:',
+          defaultValue: title,
+          confirmText: 'Renomear',
+          icon: 'edit'
+        });
         if (newName && newName.trim() && newName.trim() !== title) {
           if (isCanvas) {
             item.name = newName.trim();
@@ -7024,20 +7159,26 @@ SELECT * FROM passo_2;`;
     const items = [
       {
         icon: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
-        label: 'Nova Nota nesta pasta',
+        label: 'Novo Script neste projeto',
         action: () => createNewNote(folder.id)
       },
       {
         icon: '<svg viewBox="0 0 24 24"><rect width="8" height="8" x="3" y="3" rx="2"/><rect width="8" height="8" x="13" y="3" rx="2"/><rect width="8" height="8" x="3" y="13" rx="2"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg>',
-        label: 'Novo Canvas nesta pasta',
+        label: 'Novo Fluxo neste projeto',
         action: () => createNewCanvas(null, folder.id)
       },
       { divider: true },
       {
         icon: '<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
-        label: 'Renomear Pasta',
-        action: () => {
-          const newName = prompt('Renomear pasta para:', folder.name);
+        label: 'Renomear Projeto',
+        action: async () => {
+          const newName = await showPromptDialog({
+            title: 'Renomear Projeto',
+            message: 'Informe o novo nome do projeto:',
+            defaultValue: folder.name,
+            confirmText: 'Renomear',
+            icon: 'edit'
+          });
           if (newName && newName.trim() && newName.trim() !== folder.name) {
             folder.name = newName.trim();
             saveVault();
@@ -7051,7 +7192,7 @@ SELECT * FROM passo_2;`;
       },
       {
         icon: '<svg viewBox="0 0 24 24"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>',
-        label: 'Excluir Pasta',
+        label: 'Excluir Projeto',
         danger: true,
         action: async () => {
           const ok = await showConfirmDialog({
@@ -7147,11 +7288,17 @@ SELECT * FROM passo_2;`;
     createNewEl.innerHTML = `
       <div class="move-dest-left" style="color: var(--accent);">
         <svg viewBox="0 0 24 24"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
-        <span><strong>Criar Nova Pasta...</strong> ${filter ? `("${escapeHtml(filter)}")` : ''}</span>
+        <span><strong>Criar Novo Projeto...</strong> ${filter ? `("${escapeHtml(filter)}")` : ''}</span>
       </div>
     `;
-    createNewEl.addEventListener('click', () => {
-      const newFolderName = filter || prompt('Nome da nova pasta:');
+    createNewEl.addEventListener('click', async () => {
+      const newFolderName = filter || await showPromptDialog({
+        title: 'Novo Projeto',
+        message: 'Informe o nome do novo projeto:',
+        placeholder: 'Ex: vendas_comercial',
+        confirmText: 'Criar Projeto',
+        icon: 'folder'
+      });
       if (newFolderName && newFolderName.trim()) {
         const newFolder = {
           id: generateId('folder'),

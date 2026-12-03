@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DV Lab — SQL &amp; Python Lakehouse Notebook (Monaco + DuckDB)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="/vendor/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/lab/css/lab.css">
+</head>
+<body>
+  <div class="lab-shell">
+    <!-- Left Floating macOS Sidebar -->
+    <aside class="lab-sidebar" id="labSidebar">
+      <button type="button" class="lab-collapse-btn" id="labCollapseBtn" title="Recolher / Expandir">‹</button>
+
+      <div class="mac-traffic-row">
+        <div class="mac-traffic-lights">
+          <span class="mac-dot red"></span>
+          <span class="mac-dot yellow"></span>
+          <span class="mac-dot green"></span>
+        </div>
+        <a href="/" class="mac-platform-pill" title="Voltar para DV Platform">← Platform</a>
+      </div>
+
+      <div class="lab-brand">
+        <div class="lab-avatar">🧪</div>
+        <div>
+          <strong>DV Lab</strong>
+          <span>SQL &amp; Python · Monaco + DuckDB</span>
+        </div>
+      </div>
+
+      <div class="lab-sidebar-tabs">
+        <button type="button" class="lab-side-tab active" data-side="notebooks" onclick="switchLabSidebarTab('notebooks')">📓 Notebooks</button>
+        <button type="button" class="lab-side-tab" data-side="lake" onclick="switchLabSidebarTab('lake')">🗄️ Data Lake</button>
+      </div>
+
+      <!-- Pane 1: Saved Notebooks -->
+      <div class="lab-side-pane active" id="paneLabNotebooks">
+        <div class="lab-pane-actions lab-create-grid">
+          <button type="button" class="lab-btn lab-btn-sky" onclick="createNewNotebook('sql')">+ SQL</button>
+          <button type="button" class="lab-btn lab-btn-py" onclick="createNewNotebook('python')">+ Python</button>
+        </div>
+        <div class="lab-notebook-list" id="labNotebookList">
+          <div class="lab-empty-muted">Carregando notebooks...</div>
+        </div>
+      </div>
+
+      <!-- Pane 2: Lakehouse S3 & Local Explorer -->
+      <div class="lab-side-pane" id="paneLabLake">
+        <div class="lab-lake-controls">
+          <select id="labBucketSelect" class="lab-select" onchange="onLabBucketChange()">
+            <option value="">-- Bucket S3 --</option>
+          </select>
+          <button type="button" class="lab-icon-btn" onclick="refreshLabExplorer()" title="Atualizar Lake">🔄</button>
+        </div>
+
+        <div class="lab-breadcrumb" id="labLakeBreadcrumb">S3 &amp; Lake Local</div>
+        <div class="lab-lake-hint">💡 Clique em uma tabela para inserir direto na célula ativa</div>
+        <div class="lab-lake-tree" id="labLakeTree">
+          <div class="lab-empty-muted">Escolha um bucket ou fonte local abaixo...</div>
+        </div>
+
+        <div class="lab-schema-box" id="labSchemaBox" style="display:none;">
+          <div class="lab-schema-head">
+            <strong id="labSchemaTitle">Schema</strong>
+            <div style="display:flex; gap:4px;">
+              <button type="button" class="lab-mini-btn" onclick="insertSelectedTableAtCursor()" title="Inserir tabela no cursor">➕ Inserir</button>
+              <button type="button" class="lab-mini-btn" onclick="insertSelectedTableFullSnippet()" title="Gerar consulta completa na célula">⚡ Consulta</button>
+            </div>
+          </div>
+          <div class="lab-schema-cols" id="labSchemaCols"></div>
+        </div>
+      </div>
+
+      <div class="lab-sidebar-footer">
+        <span class="lab-status-dot"></span>
+        <span id="labFooterBucket">dsr-flowlake-lakehouse</span>
+      </div>
+    </aside>
+
+    <!-- Main Notebook Workspace -->
+    <div class="lab-workspace">
+      <header class="lab-topbar">
+        <div class="lab-title-group">
+          <input type="text" id="labNotebookTitle" class="lab-title-input" value="Notebook SQL" placeholder="Nome do Notebook..." oninput="markDirty()">
+          <span class="lab-save-badge saved" id="labSaveBadge">✓ Salvo</span>
+        </div>
+
+        <div class="lab-topbar-right">
+          <div class="platform-module-switcher" title="Navegar entre módulos da DV Platform">
+            <a href="/" class="mod-switch-pill">🏠 Platform</a>
+            <a href="/flow/" class="mod-switch-pill">⚡ Flow</a>
+            <a href="/dash" class="mod-switch-pill">📊 Dash</a>
+            <a href="/lab/" class="mod-switch-pill active">🧪 Lab</a>
+          </div>
+
+          <button type="button" class="lab-btn lab-btn-ghost" onclick="addNotebookCell('sql')" title="Adicionar Célula SQL">+ SQL</button>
+          <button type="button" class="lab-btn lab-btn-py-soft" onclick="addNotebookCell('python')" title="Adicionar Célula Python (Pandas + DuckDB)">+ Python</button>
+          <button type="button" class="lab-btn lab-btn-ghost" onclick="addNotebookCell('markdown')" title="Adicionar Nota Markdown">+ Nota</button>
+          <button type="button" class="lab-btn lab-btn-sky" onclick="runAllCells()" title="Executar todas as células SQL e Python">▶ Executar Tudo</button>
+          <button type="button" class="lab-btn lab-btn-ghost" onclick="resetPythonKernel()" title="Reiniciar Kernel Python (limpa variáveis em memória)">🔄 Kernel PY</button>
+          <button type="button" class="lab-btn lab-btn-primary" onclick="saveCurrentNotebook()" title="Salvar Notebook (Ctrl+S)">💾 Salvar</button>
+          <button type="button" class="lab-btn lab-btn-ghost" onclick="exportNotebookCode()" title="Exportar código (.sql / .py)">⬇ Exportar</button>
+        </div>
+      </header>
+
+      <!-- Notebook Cells Stream -->
+      <main class="lab-canvas" id="labCellsContainer">
+        <!-- Rendered dynamically -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Save Query to Lake Modal -->
+  <div class="lab-modal-overlay" id="labSaveLakeModal" style="display:none;">
+    <div class="lab-modal-card">
+      <div class="lab-modal-head">
+        <h3>☁️ Salvar Resultado no Lakehouse</h3>
+        <button type="button" class="lab-icon-btn" onclick="closeSaveLakeModal()">✕</button>
+      </div>
+      <div class="lab-modal-body">
+        <div class="lab-form-row">
+          <label>Destino</label>
+          <select id="saveLakeDestType" class="lab-select">
+            <option value="s3">AWS S3 Bucket (dsr-flowlake-lakehouse)</option>
+            <option value="local">Local (pasta lake/)</option>
+          </select>
+        </div>
+        <div class="lab-form-row">
+          <label>Pasta / Camada</label>
+          <input type="text" id="saveLakeFolder" class="lab-input" value="outputs" placeholder="ex: outputs, silver, vendas">
+        </div>
+        <div class="lab-form-row">
+          <label>Nome da Tabela (Parquet)</label>
+          <input type="text" id="saveLakeTableName" class="lab-input" placeholder="ex: resumo_vendas_analitico">
+        </div>
+        <div class="lab-form-row">
+          <label>Modo de Gravação</label>
+          <select id="saveLakeWriteMode" class="lab-select">
+            <option value="overwrite">Sobrescrever (Overwrite)</option>
+            <option value="append">Incremental (Append)</option>
+          </select>
+        </div>
+        <div id="saveLakeFeedback" class="lab-feedback" style="display:none;"></div>
+      </div>
+      <div class="lab-modal-foot">
+        <button type="button" class="lab-btn lab-btn-ghost" onclick="closeSaveLakeModal()">Cancelar</button>
+        <button type="button" class="lab-btn lab-btn-sky" id="btnConfirmSaveLake" onclick="confirmSaveCellToLake()">☁️ Gravar Parquet</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="labToast" class="lab-toast"></div>
+
+  <!-- Monaco AMD Loader -->
+  <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.min.js"></script>
+  <script src="/lab/js/lab.js"></script>
+</body>
+</html>

@@ -3,15 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Obsidian Web - Second Brain</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237c3aed' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polygon points='6 2 18 2 18 6 6 6 6 2'/><rect width='18' height='18' x='3' y='4' rx='2'/><path d='M3 10h18'/></svg>">
+  <title>DV Flow — Pipeline &amp; Data Lakehouse</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2310b981' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polygon points='6 2 18 2 18 6 6 6 6 2'/><rect width='18' height='18' x='3' y='4' rx='2'/><path d='M3 10h18'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/platform-theme.css">
 </head>
 <body class="theme-dark">
   <div id="app" class="obsidian-app">
     <!-- Top Window Header Bar -->
     <header class="app-header">
       <div class="header-left">
+        <div class="dv-flow-platform-bar">
+          <div class="dv-mac-dots">
+            <span class="dv-mac-dot red"></span>
+            <span class="dv-mac-dot yellow"></span>
+            <span class="dv-mac-dot green"></span>
+          </div>
+          <div class="dv-switch-strip" title="Navegar na DV Platform">
+            <a href="/" class="dv-switch-pill">🏠 Platform</a>
+            <a href="/flow/" class="dv-switch-pill active">⚡ Flow</a>
+            <a href="/dash" class="dv-switch-pill">📊 Dash</a>
+            <a href="/lab/" class="dv-switch-pill">🧪 Lab</a>
+          </div>
+        </div>
         <button id="toggle-left-sidebar" class="btn-icon" title="Alternar Barra Lateral (Ctrl+B)">
           <svg class="icon" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
         </button>
@@ -47,10 +64,10 @@
       <!-- Left Ribbon (Far Left Actions) -->
       <nav class="app-ribbon">
         <div class="ribbon-top">
-          <button id="ribbon-new-note" class="ribbon-btn" title="Nova Nota (Ctrl+N)">
+          <button id="ribbon-new-note" class="ribbon-btn" title="Novo Script (Ctrl+N)">
             <svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
           </button>
-          <button id="ribbon-new-canvas" class="ribbon-btn" title="Criar novo canvas">
+          <button id="ribbon-new-canvas" class="ribbon-btn" title="Novo Fluxo">
             <svg class="icon" viewBox="0 0 24 24"><rect width="8" height="8" x="3" y="3" rx="2"/><rect width="8" height="8" x="13" y="3" rx="2"/><rect width="8" height="8" x="3" y="13" rx="2"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg>
           </button>
           <button id="ribbon-lake" class="ribbon-btn" title="Conexões e Data Lake (DuckDB)">
@@ -94,16 +111,16 @@
           <div class="sidebar-header">
             <div class="sidebar-title">Arquivos</div>
             <div class="sidebar-actions">
-              <button id="btn-new-note" class="btn-icon-subtle" title="Nova Nota">
+              <button id="btn-new-note" class="btn-icon-subtle" title="Novo Script">
                 <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
               </button>
-              <button id="btn-new-canvas" class="btn-icon-subtle" title="Criar novo canvas">
+              <button id="btn-new-canvas" class="btn-icon-subtle" title="Novo Fluxo">
                 <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="8" height="8" x="3" y="3" rx="2"/><rect width="8" height="8" x="13" y="3" rx="2"/><rect width="8" height="8" x="3" y="13" rx="2"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg>
               </button>
-              <button id="btn-new-folder" class="btn-icon-subtle" title="Nova Pasta">
+              <button id="btn-new-folder" class="btn-icon-subtle" title="Novo Projeto">
                 <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><line x1="12" x2="12" y1="11" y2="17"/><line x1="9" x2="15" y1="14" y2="14"/></svg>
               </button>
-              <button id="btn-collapse-all" class="btn-icon-subtle" title="Recolher Todas as Pastas">
+              <button id="btn-collapse-all" class="btn-icon-subtle" title="Recolher Todos os Projetos">
                 <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>
               </button>
             </div>
@@ -111,7 +128,7 @@
 
           <div class="search-box">
             <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input type="text" id="file-search-input" placeholder="Filtrar notas e canvas..." autocomplete="off">
+            <input type="text" id="file-search-input" placeholder="Filtrar scripts, fluxos e projetos..." autocomplete="off">
             <button id="clear-search-btn" class="clear-search hidden">&times;</button>
           </div>
 
@@ -1318,7 +1335,7 @@
       </div>
     </div>
 
-    <!-- Centered Elegant Native HTML5 Dialog (replaces browser confirm/alert) -->
+    <!-- Centered Elegant Native HTML5 Dialog (replaces browser prompt/confirm/alert) -->
     <dialog id="custom-app-dialog" class="custom-app-dialog">
       <div class="custom-dialog-card">
         <div class="custom-dialog-header">
@@ -1329,6 +1346,9 @@
             <h3 id="custom-dialog-title" class="custom-dialog-title">Excluir Item</h3>
             <p id="custom-dialog-message" class="custom-dialog-message">Tem certeza que deseja prosseguir?</p>
           </div>
+        </div>
+        <div id="custom-dialog-input-wrap" class="custom-dialog-input-wrap hidden">
+          <input type="text" id="custom-dialog-input" class="custom-dialog-input" placeholder="Digite aqui..." autocomplete="off">
         </div>
         <div class="custom-dialog-footer">
           <button type="button" id="custom-dialog-cancel" class="custom-dialog-btn btn-cancel">Cancelar</button>
